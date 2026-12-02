@@ -18,7 +18,7 @@ export const SETTINGS_QUERY = `{
     header { navLinks { label url } ctaLabel ctaUrl }
     footer { exploreTitle exploreLinks { label url } contactTitle policyLinks { label url } }
     newsletter { eyebrow title copy emailLabel placeholder buttonLabel defaultNote successMessage errorMessage }
-    enquiryForm { nameLabel emailLabel destinationLabel destinationPlaceholder destinationUnsure ridersLabel datesLabel datesPlaceholder durationLabel durationPlaceholder experienceLabel experiencePlaceholder experienceOptions { text } accommodationLabel accommodationPlaceholder accommodationOptions { text } messageLabel submitLabel note successMessage errorMessage }
+    enquiryForm { nameLabel emailLabel destinationLabel destinationPlaceholder destinationUnsure extraDestinations { text } ridersLabel datesLabel datesPlaceholder durationLabel durationPlaceholder experienceLabel experiencePlaceholder experienceOptions { text } accommodationLabel accommodationPlaceholder accommodationOptions { text } messageLabel submitLabel note successMessage errorMessage }
     joinForm { nameLabel emailLabel phoneLabel ridersLabel tourLabel departureLabel messageLabel submitLabel note successMessage errorMessage loadingLabel }
     forms { enquiryFormId joinFormId newsletterFormId }
     labels { home exploreDestination readArticle loadMore menuOpen menuClose moveTop playVideo closeVideo }

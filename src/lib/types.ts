@@ -45,6 +45,7 @@ export type SiteSettings = {
     destinationLabel: string
     destinationPlaceholder: string
     destinationUnsure: string
+    extraDestinations: { text: string }[] | null
     ridersLabel: string
     datesLabel: string
     datesPlaceholder: string

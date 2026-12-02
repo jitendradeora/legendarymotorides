@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react"
 import { Icon } from "../icons"
+import { texts } from "../lib/format"
 import type { SiteSettings } from "../lib/types"
 
 type Props = { form: SiteSettings["enquiryForm"]; destinations: string[]; compact?: boolean }
@@ -27,6 +28,9 @@ export default function EnquiryForm({ form, destinations, compact = false }: Pro
     }
   }
 
+  // Destinations that have a page, then the extra states added in WordPress Site Settings.
+  const options = [...destinations, ...texts(form.extraDestinations)].filter((name, i, all) => all.findIndex((n) => n.toLowerCase() === name.toLowerCase()) === i)
+
   const note = status === "sent" ? form.successMessage : status === "error" ? form.errorMessage : form.note
 
   return (
@@ -40,7 +44,7 @@ export default function EnquiryForm({ form, destinations, compact = false }: Pro
           {form.destinationLabel}
           <select required name="destination" defaultValue="">
             <option value="" disabled>{form.destinationPlaceholder}</option>
-            {destinations.map((name) => <option key={name}>{name}</option>)}
+            {options.map((name) => <option key={name}>{name}</option>)}
             <option>{form.destinationUnsure}</option>
           </select>
         </label>
