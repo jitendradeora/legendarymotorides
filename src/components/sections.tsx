@@ -2,6 +2,7 @@ import { Icon } from "../icons"
 import LoadMore from "./LoadMore"
 import { alt, RichTitle, serializeJson, src } from "../lib/format"
 import type { Cta, Hero, Img, IntroBlock, Tour } from "../lib/types"
+import { SmartLink } from "@/components/SmartLink"
 
 /** Reusable page sections. Each one is defined once and fed by WordPress fields. */
 
@@ -12,8 +13,8 @@ export function Eyebrow({ children, light = false }: { children: React.ReactNode
 export function Breadcrumbs({ homeLabel, items }: { homeLabel: string; items: { label: string; to?: string }[] }) {
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">{homeLabel}</a>
-      {items.map((item) => <span key={item.label}><i>/</i>{item.to ? <a href={item.to}>{item.label}</a> : item.label}</span>)}
+      <SmartLink href="/">{homeLabel}</SmartLink>
+      {items.map((item) => <span key={item.label}><i>/</i>{item.to ? <SmartLink href={item.to}>{item.label}</SmartLink> : item.label}</span>)}
     </nav>
   )
 }
@@ -50,7 +51,7 @@ export function Conversion({ cta, title }: { cta: Cta; title?: string }) {
   return (
     <section className="conversion">
       <div><small>{cta.kicker}</small><h2>{title ?? cta.title}</h2></div>
-      <a className="button button-primary" href={cta.buttonUrl}>{cta.buttonLabel} <Icon name="arrow" /></a>
+      <SmartLink className="button button-primary" href={cta.buttonUrl}>{cta.buttonLabel} <Icon name="arrow" /></SmartLink>
     </section>
   )
 }
@@ -61,11 +62,11 @@ export function JsonLd({ data }: { data: unknown }) {
 
 export function TourRow({ tour }: { tour: Pick<Tour, "slug" | "title" | "duration" | "distance" | "description"> & { image: Img } }) {
   return (
-    <a className="tour-row" href={`/motorcycle-tours/${tour.slug}`}>
+    <SmartLink className="tour-row" href={`/motorcycle-tours/${tour.slug}`}>
       <img src={src(tour.image)} alt={alt(tour.image, tour.title)} loading="lazy" />
       <div><small>{tour.duration} · {tour.distance}</small><h2>{tour.title}</h2><p>{tour.description}</p></div>
       <Icon name="arrow" />
-    </a>
+    </SmartLink>
   )
 }
 

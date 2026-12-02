@@ -2,6 +2,7 @@ import type { SiteSettings } from "../lib/types"
 import { Brand } from "./Brand"
 import Newsletter from "./Newsletter"
 import { SocialLinks } from "./SocialLinks"
+import { SmartLink } from "@/components/SmartLink"
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
   const { brand, contact, footer, newsletter, socialLinks } = settings
@@ -18,13 +19,13 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             </div>
             <div className="footer-nav">
               <strong>{footer.exploreTitle}</strong>
-              {footer.exploreLinks.map((link) => <a key={link.url} href={link.url}>{link.label}</a>)}
+              {footer.exploreLinks.map((link) => <SmartLink key={link.url} href={link.url}>{link.label}</SmartLink>)}
             </div>
             <div className="footer-nav">
               <strong>{footer.contactTitle}</strong>
-              {contact.phones.map((phone) => <a key={phone.dial} href={`tel:${phone.dial}`}>{phone.display}</a>)}
-              <a href={`mailto:${contact.email}`}>{contact.email}</a>
-              {contact.alternateEmail ? <a href={`mailto:${contact.alternateEmail}`}>{contact.alternateEmail}</a> : null}
+              {contact.phones.map((phone) => <SmartLink key={phone.dial} href={`tel:${phone.dial}`}>{phone.display}</SmartLink>)}
+              <SmartLink href={`mailto:${contact.email}`}>{contact.email}</SmartLink>
+              {contact.alternateEmail ? <SmartLink href={`mailto:${contact.alternateEmail}`}>{contact.alternateEmail}</SmartLink> : null}
             </div>
             <div className="footer-address">
               <address>{contact.street}, {contact.locality} {contact.postalCode}, {contact.countryName}.</address>
@@ -32,7 +33,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             </div>
           </div>
           <div className="footer-policies mb-0">
-            {footer.policyLinks.map((link) => <a key={link.url} href={link.url}>{link.label}</a>)}
+            {footer.policyLinks.map((link) => <SmartLink key={link.url} href={link.url}>{link.label}</SmartLink>)}
           </div>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} {brand.legalName}</span>

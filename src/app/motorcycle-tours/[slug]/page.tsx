@@ -6,6 +6,7 @@ import { getAllSlugs, getSettings, getTour, getToursPage } from "@/lib/api"
 import { fill, pad, texts } from "@/lib/format"
 import { getTourSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
+import { SmartLink } from "@/components/SmartLink"
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -82,7 +83,7 @@ export default async function Page({ params }: Params) {
                   <article className="departure-card" key={departure}>
                     <span className="departure-number">{pad(index + 1)}</span>
                     <div><small>{d.departureCardLabel}</small><strong>{departure}</strong></div>
-                    <a href={d.departureUrl} aria-label={fill(d.departureEnquireLabel, { dates: departure })}><Icon name="arrow" /></a>
+                    <SmartLink href={d.departureUrl} aria-label={fill(d.departureEnquireLabel, { dates: departure })}><Icon name="arrow" /></SmartLink>
                   </article>
                 ))}
               </div>
@@ -115,7 +116,7 @@ export default async function Page({ params }: Params) {
           </section>
           <nav className="policy-links" aria-label={d.policyLabel}>
             <span>{d.policyLabel}</span>
-            {d.policyLinks.map((link) => <a key={link.url} href={link.url}>{link.label} <Icon name="arrow" /></a>)}
+            {d.policyLinks.map((link) => <SmartLink key={link.url} href={link.url}>{link.label} <Icon name="arrow" /></SmartLink>)}
           </nav>
           <Conversion cta={cta} />
         </div>

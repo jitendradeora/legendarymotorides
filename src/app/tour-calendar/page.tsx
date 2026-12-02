@@ -6,6 +6,7 @@ import { getDepartures, getSettings, getTourCalendarPage } from "@/lib/api"
 import { pad } from "@/lib/format"
 import { buildMetadata } from "@/lib/seo"
 import type { Departure } from "@/lib/types"
+import { SmartLink } from "@/components/SmartLink"
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata((await getTourCalendarPage()).seo)
@@ -59,7 +60,7 @@ export default async function Page() {
                           <span><small>{labels.rider}</small><strong>{tour.riderPrice}</strong></span>
                           <span><small>{labels.pillion}</small><strong>{tour.pillionPrice}</strong></span>
                         </div>
-                        <a className="calendar-join" href={`${labels.joinUrl}?${join.toString()}`}>{labels.join} <Icon name="arrow" size={16} /></a>
+                        <SmartLink className="calendar-join" href={`${labels.joinUrl}?${join.toString()}`}>{labels.join} <Icon name="arrow" size={16} /></SmartLink>
                       </article>
                     )
                   })}

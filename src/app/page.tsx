@@ -7,6 +7,7 @@ import { Icon } from "@/icons"
 import { getDestinations, getFaqs, getHomePage, getReviews, getSettings, getVideos } from "@/lib/api"
 import { alt, decode, pad, RichTitle, src } from "@/lib/format"
 import { buildMetadata } from "@/lib/seo"
+import { SmartLink } from "@/components/SmartLink"
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getHomePage()
@@ -38,8 +39,8 @@ export default async function HomePage() {
           <div className="hero-bottom">
             <p>{hero.description}</p>
             <div className="hero-actions">
-              <a className="button button-primary" href={hero.primaryUrl}>{hero.primaryLabel} <Icon name="arrow" size={19} /></a>
-              <a className="text-link light-link" href={hero.secondaryUrl}>{hero.secondaryLabel} <Icon name="arrow" size={18} /></a>
+              <SmartLink className="button button-primary" href={hero.primaryUrl}>{hero.primaryLabel} <Icon name="arrow" size={19} /></SmartLink>
+              <SmartLink className="text-link light-link" href={hero.secondaryUrl}>{hero.secondaryLabel} <Icon name="arrow" size={18} /></SmartLink>
             </div>
           </div>
         </div>
@@ -56,7 +57,7 @@ export default async function HomePage() {
               </div>
               <div className="manifesto-copy">
                 <p className="lead">{philosophy.lead}</p>
-                <a className="text-link light-link" href={philosophy.linkUrl}>{philosophy.linkLabel} <Icon name="arrow" size={18} /></a>
+                <SmartLink className="text-link light-link" href={philosophy.linkUrl}>{philosophy.linkLabel} <Icon name="arrow" size={18} /></SmartLink>
               </div>
             </div>
             <div className="manifesto-proof">
@@ -77,7 +78,7 @@ export default async function HomePage() {
           </div>
           <div className="destination-grid">
             {featuredDestinations.map((destination, index) => (
-              <a className={`destination-card destination-${index + 1}`} href={`/destinations/${destination.slug}`} key={destination.slug}>
+              <SmartLink className={`destination-card destination-${index + 1}`} href={`/destinations/${destination.slug}`} key={destination.slug}>
                 <img src={src(destination.destinationFields.image)} alt={alt(destination.destinationFields.image, destination.title)} loading="lazy" />
                 <div className="image-shade" />
                 <span className="card-number">{pad(index + 1)}</span>
@@ -86,7 +87,7 @@ export default async function HomePage() {
                   <h3>{destination.title}</h3>
                   <span className="card-action">{settings.labels.exploreDestination} <Icon name="arrow" size={18} /></span>
                 </div>
-              </a>
+              </SmartLink>
             ))}
           </div>
           {otherDestinations.length > 0 ? (
@@ -109,18 +110,18 @@ export default async function HomePage() {
               <Eyebrow light>{page.tours.heading.eyebrow}</Eyebrow>
               <h2><RichTitle text={page.tours.heading.title} /></h2>
             </div>
-            <a className="text-link light-link" href={page.tours.heading.linkUrl}>{page.tours.heading.linkLabel} <Icon name="arrow" size={18} /></a>
+            <SmartLink className="text-link light-link" href={page.tours.heading.linkUrl}>{page.tours.heading.linkLabel} <Icon name="arrow" size={18} /></SmartLink>
           </div>
           <div className="tour-grid">
             {featuredTours.map((tour, index) => (
               <article className="tour-card" key={tour.slug}>
-                <a className="tour-image" href={`/motorcycle-tours/${tour.slug}`}>
+                <SmartLink className="tour-image" href={`/motorcycle-tours/${tour.slug}`}>
                   <img src={src(tour.tourFields.image)} alt={alt(tour.tourFields.image, tour.title)} loading="lazy" />
                   <span>{pad(index + 1)}</span>
-                </a>
+                </SmartLink>
                 <div className="tour-copy">
                   <small>{tour.tourFields.place}</small>
-                  <h3><a href={`/motorcycle-tours/${tour.slug}`}>{tour.title}</a></h3>
+                  <h3><SmartLink href={`/motorcycle-tours/${tour.slug}`}>{tour.title}</SmartLink></h3>
                   <div className="tour-meta">
                     <span>{tour.tourFields.duration}</span><i /><span>{tour.tourFields.distance}</span><i /><span>{page.tours.guidedLabel}</span>
                   </div>
@@ -150,7 +151,7 @@ export default async function HomePage() {
                 </div>
               ))}
             </div>
-            <a className="button button-dark" href={story.buttonUrl}>{story.buttonLabel} <Icon name="arrow" size={19} /></a>
+            <SmartLink className="button button-dark" href={story.buttonUrl}>{story.buttonLabel} <Icon name="arrow" size={19} /></SmartLink>
           </div>
         </div>
       </section>
@@ -182,7 +183,7 @@ export default async function HomePage() {
           <div className="review-row">
             <span>{page.testimonials.reviewLabel}</span>
             {settings.reviewLinks.map((review) => (
-              <a key={review.name} href={review.url} target="_blank" rel="noopener noreferrer" aria-label={review.name}><Icon name={review.icon} size={18} /></a>
+              <SmartLink key={review.name} href={review.url} target="_blank" rel="noopener noreferrer" aria-label={review.name}><Icon name={review.icon} size={18} /></SmartLink>
             ))}
           </div>
           <div className="video-testimonials" id="video-testimonials">
@@ -191,7 +192,7 @@ export default async function HomePage() {
               <p>{page.videos.heading.description}</p>
             </div>
             <VideoTestimonials videos={videos} playLabel={settings.labels.playVideo} closeLabel={settings.labels.closeVideo} />
-            <a className="testimonial-source" href={videoLink} target="_blank" rel="noreferrer">{page.videos.sourceLabel} <Icon name="arrow" /></a>
+            <SmartLink className="testimonial-source" href={videoLink} target="_blank" rel="noreferrer">{page.videos.sourceLabel} <Icon name="arrow" /></SmartLink>
           </div>
         </div>
       </section>
@@ -209,13 +210,13 @@ export default async function HomePage() {
                 <div>
                   <small>{journal.featuredKicker}</small>
                   <h3>{featuredArticle.title}</h3>
-                  <a className="text-link" href={`/insights/${featuredArticle.slug}`}>{journal.featuredLinkLabel} <Icon name="arrow" size={18} /></a>
+                  <SmartLink className="text-link" href={`/insights/${featuredArticle.slug}`}>{journal.featuredLinkLabel} <Icon name="arrow" size={18} /></SmartLink>
                 </div>
               </article>
             ) : null}
             <div className="journal-list">
               {journal.list.map((item) => (
-                <a href={item.url} key={item.title}><span>{item.label}</span><strong>{item.title}</strong><Icon name="arrow" /></a>
+                <SmartLink href={item.url} key={item.title}><span>{item.label}</span><strong>{item.title}</strong><Icon name="arrow" /></SmartLink>
               ))}
             </div>
           </div>
@@ -228,7 +229,7 @@ export default async function HomePage() {
             <Eyebrow>{page.faq.eyebrow}</Eyebrow>
             <h2><RichTitle text={page.faq.title} /></h2>
             <p>{page.faq.intro}</p>
-            <a className="text-link" href={page.faq.linkUrl}>{page.faq.linkLabel} <Icon name="arrow" size={18} /></a>
+            <SmartLink className="text-link" href={page.faq.linkUrl}>{page.faq.linkLabel} <Icon name="arrow" size={18} /></SmartLink>
           </div>
           <div className="faq-list">
             {faqs.slice(0, page.faq.count || 4).map((faq) => (

@@ -4,6 +4,7 @@ import Shell from "@/components/Shell"
 import { ListingIntro } from "@/components/sections"
 import { getContactPage, getDestinations, getSettings } from "@/lib/api"
 import { buildMetadata } from "@/lib/seo"
+import { SmartLink } from "@/components/SmartLink"
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata((await getContactPage()).seo)
@@ -21,12 +22,12 @@ export default async function Page() {
             <div><small>{contact.companyLabel}</small><strong>{brand.legalName}</strong></div>
             <div>
               <small>{contact.telephoneLabel}</small>
-              {contact.phones.map((phone) => <a key={phone.dial} href={`tel:${phone.dial}`}>{phone.display}</a>)}
+              {contact.phones.map((phone) => <SmartLink key={phone.dial} href={`tel:${phone.dial}`}>{phone.display}</SmartLink>)}
             </div>
             <div>
               <small>{contact.emailLabel}</small>
-              <a href={`mailto:${contact.email}`}>{contact.email}</a>
-              {contact.alternateEmail ? <a href={`mailto:${contact.alternateEmail}`}>{contact.alternateEmail}</a> : null}
+              <SmartLink href={`mailto:${contact.email}`}>{contact.email}</SmartLink>
+              {contact.alternateEmail ? <SmartLink href={`mailto:${contact.alternateEmail}`}>{contact.alternateEmail}</SmartLink> : null}
             </div>
             <div><small>{contact.officeLabel}</small><address>{contact.street}, {contact.locality}, {contact.postalCode}, {contact.countryName}.</address></div>
           </div>

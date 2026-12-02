@@ -6,6 +6,7 @@ import { Icon } from "@/icons"
 import { getDestinations, getDestinationsPage, getSettings } from "@/lib/api"
 import { alt, pad, RichTitle, src } from "@/lib/format"
 import { buildMetadata } from "@/lib/seo"
+import { SmartLink } from "@/components/SmartLink"
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata((await getDestinationsPage()).seo)
@@ -26,7 +27,7 @@ export default async function Page() {
           </div>
           <LoadMore className="destination-page-grid" label={settings.labels.loadMore}>
             {destinations.map((destination, index) => (
-              <a className={`destination-page-card destination-page-card-${index + 1}`} href={`/destinations/${destination.slug}`} key={destination.slug}>
+              <SmartLink className={`destination-page-card destination-page-card-${index + 1}`} href={`/destinations/${destination.slug}`} key={destination.slug}>
                 <img src={src(destination.image)} alt={alt(destination.image, destination.title)} loading={index > 2 ? "lazy" : undefined} />
                 <div className="destination-feature-shade" />
                 <span className="destination-card-index">{pad(index + 1)}</span>
@@ -36,7 +37,7 @@ export default async function Page() {
                   <p>{destination.description}</p>
                   <strong>{settings.labels.exploreDestination} <Icon name="arrow" /></strong>
                 </div>
-              </a>
+              </SmartLink>
             ))}
           </LoadMore>
           <div className="permission-callout">

@@ -5,6 +5,7 @@ import { Breadcrumbs, JsonLd, PageHero } from "@/components/sections"
 import { getFaqPage, getFaqs, getSettings } from "@/lib/api"
 import { getFaqSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
+import { SmartLink } from "@/components/SmartLink"
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata((await getFaqPage()).seo)
@@ -29,7 +30,7 @@ export default async function Page() {
             ))}
           </LoadMore>
           <p className="faq-more">
-            {more.beforeEmail} <a href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a> {more.between} <a href={more.linkUrl}>{more.linkLabel}</a>.
+            {more.beforeEmail} <SmartLink href={`mailto:${settings.contact.email}`}>{settings.contact.email}</SmartLink> {more.between} <SmartLink href={more.linkUrl}>{more.linkLabel}</SmartLink>.
           </p>
         </div>
       </section>

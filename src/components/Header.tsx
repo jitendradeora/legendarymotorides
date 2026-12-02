@@ -5,6 +5,7 @@ import { Icon } from "../icons"
 import type { SiteSettings } from "../lib/types"
 import { Brand } from "./Brand"
 import { SocialLinks } from "./SocialLinks"
+import { SmartLink } from "@/components/SmartLink"
 
 type Props = {
   variant?: "home" | "page"
@@ -26,12 +27,12 @@ export default function Header({ variant = "page", brand, header, socialLinks, l
           <Brand href="/" logo={brand.logo} siteName={brand.siteName} />
           <nav className={open ? "nav nav-open" : "nav"} aria-label="Main navigation">
             {header.navLinks.map((link) => (
-              <a href={link.url} key={link.url} onClick={close}>{link.label}</a>
+              <SmartLink href={link.url} key={link.url} onClick={close}>{link.label}</SmartLink>
             ))}
-            <a className="mobile-enquire" href={header.ctaUrl} onClick={close}>{header.ctaLabel}</a>
+            <SmartLink className="mobile-enquire" href={header.ctaUrl} onClick={close}>{header.ctaLabel}</SmartLink>
             <SocialLinks links={socialLinks} className="social-links mobile-socials" />
           </nav>
-          <a className="button button-primary page-header-cta" href={header.ctaUrl}>{header.ctaLabel}</a>
+          <SmartLink className="button button-primary page-header-cta" href={header.ctaUrl}>{header.ctaLabel}</SmartLink>
           <button aria-expanded={open} aria-label={toggleLabel} className="menu-button" onClick={() => setOpen(!open)} type="button">
             <Icon name={open ? "close" : "menu"} size={32} />
           </button>
@@ -46,11 +47,11 @@ export default function Header({ variant = "page", brand, header, socialLinks, l
         <Brand logo={brand.logo} siteName={brand.siteName} />
         <nav className={open ? "page-nav page-nav-open" : "page-nav"} aria-label="Main navigation">
           {header.navLinks.map((link) => (
-            <a href={link.url} key={link.url} onClick={close}>{link.label}</a>
+            <SmartLink href={link.url} key={link.url} onClick={close}>{link.label}</SmartLink>
           ))}
           <SocialLinks links={socialLinks} className="social-links social-links-compact" />
         </nav>
-        <a className="button button-primary page-header-cta" href={header.ctaUrl}>{header.ctaLabel}</a>
+        <SmartLink className="button button-primary page-header-cta" href={header.ctaUrl}>{header.ctaLabel}</SmartLink>
         <button className="page-menu" type="button" aria-expanded={open} aria-label={toggleLabel} onClick={() => setOpen(!open)}>
           <Icon name={open ? "close" : "menu"} size={32} />
         </button>
