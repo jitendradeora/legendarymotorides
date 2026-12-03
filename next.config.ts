@@ -2,7 +2,7 @@ import type { NextConfig } from "next"
 
 /** All images are served from the WordPress media library. */
 function wordpressImagePattern() {
-  const raw = process.env.WORDPRESS_URL || "http://213.210.36.12:8081"
+  const raw = process.env.WORDPRESS_URL || "https://auth.legendarymotorides.com"
   if (!raw) return []
   try {
     const url = new URL(raw)
