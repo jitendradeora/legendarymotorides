@@ -1,7 +1,7 @@
 /** WordPress GraphQL client. All site content comes from WordPress; nothing is hard-coded in the frontend. */
 
 /** Default WordPress site. Override with WORDPRESS_URL in the environment (e.g. .env.local). */
-export const DEFAULT_WORDPRESS_URL = "http://213.210.36.12:8081"
+export const DEFAULT_WORDPRESS_URL = "https://auth.legendarymotorides.com"
 
 export function wordpressUrl() {
   return (process.env.WORDPRESS_URL || DEFAULT_WORDPRESS_URL).replace(/\/$/, "")
