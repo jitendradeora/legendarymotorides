@@ -63,6 +63,9 @@ export const REVIEWS_QUERIES = [
 ]
 export const VIDEOS_QUERY = `{ videoTestimonials(first: 100, ${ORDER}) { nodes { title videoTestimonialFields { youtubeId rider place } } } }`
 
+/** Publish dates are fetched on their own: WordPress answers 502 when `date` and `modified` are requested together. */
+export const INSIGHT_DATES_QUERY = `{ insights(first: 100) { nodes { slug date } } }`
+
 export const SLUGS_QUERY = `{
   destinations(first: 100) { nodes { slug modified } }
   tours(first: 100) { nodes { slug modified } }

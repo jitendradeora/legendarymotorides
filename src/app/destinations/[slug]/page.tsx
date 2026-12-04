@@ -27,7 +27,8 @@ export default async function Page({ params }: Params) {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebPage", name: destination.title, description: destination.description, url: `${siteUrl()}${path}`, about: { "@id": `${siteUrl()}/#organization` } },
+      { "@type": "WebPage", name: destination.title, description: destination.description, url: `${siteUrl()}${path}`, about: { "@id": `${siteUrl()}/#organization` },
+        mainEntity: { "@type": "TouristDestination", name: destination.title, description: destination.description, ...(destination.image ? { image: destination.image.sourceUrl } : {}) } },
       getBreadcrumbSchema([{ name: settings.labels.home, path: "/" }, { name: page.breadcrumbLabel, path: "/destinations" }, { name: destination.title, path }]),
     ],
   }

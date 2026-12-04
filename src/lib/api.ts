@@ -2,7 +2,7 @@ import { cache } from "react"
 import { notFound } from "next/navigation"
 import {
   DEPARTURES_QUERY, DESTINATIONS_QUERY, FAQS_QUERY, INSIGHTS_QUERY, PAGE_SELECTIONS, REVIEWS_QUERIES,
-  SETTINGS_QUERIES, SLUGS_QUERY, TEAM_QUERY, TOURS_QUERY, VIDEOS_QUERY,
+  INSIGHT_DATES_QUERY, SETTINGS_QUERIES, SLUGS_QUERY, TEAM_QUERY, TOURS_QUERY, VIDEOS_QUERY,
 } from "./queries"
 import type {
   Cta, Departure, Destination, Faq, HeadingBlock, Hero, Img, Insight, IntroBlock, Panel, Review, Seo,
@@ -81,6 +81,19 @@ export async function getInsight(slug: string) {
 }
 
 type Slug = { slug: string; modified?: string | null }
+
+/** Dates for Article schema. Optional extra data: if WordPress cannot supply it the page still renders, just without dates. */
+export const getInsightDates = cache(async (slug: string) => {
+  try {
+    const [dates, slugs] = await Promise.all([gql<{ insights: { slug: string; date?: string | null }[] }>(INSIGHT_DATES_QUERY), getAllSlugs()])
+    return {
+      datePublished: list(dates.insights).find((item) => item.slug === slug)?.date ?? undefined,
+      dateModified: slugs.insights.find((item) => item.slug === slug)?.modified ?? undefined,
+    }
+  } catch {
+    return { datePublished: undefined, dateModified: undefined }
+  }
+})
 
 export const getAllSlugs = cache(async () => {
   const data = await gql<{ destinations: Slug[]; tours: Slug[]; insights: Slug[] }>(SLUGS_QUERY)

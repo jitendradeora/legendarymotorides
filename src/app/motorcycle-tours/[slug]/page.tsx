@@ -4,7 +4,7 @@ import { Breadcrumbs, Conversion, JsonLd, PageHero } from "@/components/sections
 import { Icon, RouteMap } from "@/icons"
 import { getAllSlugs, getSettings, getTour, getToursPage } from "@/lib/api"
 import { fill, pad, texts } from "@/lib/format"
-import { getTourSchema } from "@/lib/schema"
+import { getBreadcrumbSchema, getTourSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import { SmartLink } from "@/components/SmartLink"
 
@@ -32,7 +32,8 @@ export default async function Page({ params }: Params) {
 
   return (
     <Shell>
-      <JsonLd data={getTourSchema({ name: tour.title, description: tour.description, image: tour.image, path, areaServed: areaName })} />
+      <JsonLd data={getTourSchema({ name: tour.title, description: tour.description, image: tour.image, path, areaServed: areaName, price: tour.price })} />
+      <JsonLd data={{ "@context": "https://schema.org", ...getBreadcrumbSchema([{ name: settings.labels.home, path: "/" }, { name: d.breadcrumbLabel, path: "/motorcycle-tours" }, { name: tour.title, path }]) }} />
       <PageHero
         hero={{ eyebrow: "", title: "", description: tour.description, image: tour.image }}
         eyebrow={[areaName, d.heroEyebrowSuffix].filter(Boolean).join(" · ")}

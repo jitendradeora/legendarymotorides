@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import Shell from "@/components/Shell"
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/sections"
-import { getAllSlugs, getInsight, getInsightsPage, getSettings } from "@/lib/api"
-import { getArticleSchema } from "@/lib/schema"
+import { getAllSlugs, getInsight, getInsightDates, getInsightsPage, getSettings } from "@/lib/api"
+import { getArticleSchema, getBreadcrumbSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 
 type Params = { params: Promise<{ slug: string }> }
@@ -18,10 +18,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function Page({ params }: Params) {
   const { slug } = await params
-  const [article, page, settings] = await Promise.all([getInsight(slug), getInsightsPage(), getSettings()])
+  const [article, page, settings, dates] = await Promise.all([getInsight(slug), getInsightsPage(), getSettings(), getInsightDates(slug)])
   return (
     <Shell>
-      <JsonLd data={getArticleSchema({ title: article.title, description: article.description, image: article.image, path: `/insights/${article.slug}` })} />
+      <JsonLd data={getArticleSchema({ title: article.title, description: article.description, image: article.image, path: `/insights/${article.slug}`, ...dates })} />
+      <JsonLd data={{ "@context": "https://schema.org", ...getBreadcrumbSchema([{ name: settings.labels.home, path: "/" }, { name: page.breadcrumbLabel, path: "/insights" }, { name: article.title, path: `/insights/${article.slug}` }]) }} />
       <PageHero
         hero={{ eyebrow: page.detail.heroEyebrow, title: "", description: article.description, image: article.image }}
         title={article.title}

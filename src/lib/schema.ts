@@ -55,7 +55,15 @@ export function getBreadcrumbSchema(items: { name: string; path: string }[]) {
   }
 }
 
-export function getTourSchema(tour: { name: string; description: string; image: Img; path: string; areaServed: string }) {
+/** Reads a price written like "US $3,600 per rider". Returns nothing when the currency is not clearly USD, rather than guessing. */
+export function parsePrice(text: string | null | undefined) {
+  const match = /(?:US\s*\$|USD\s*)\s*([\d,]+(?:\.\d+)?)/i.exec(text ?? "")
+  const amount = match ? match[1].replace(/,/g, "") : ""
+  return amount ? { price: amount, currency: "USD" } : null
+}
+
+export function getTourSchema(tour: { name: string; description: string; image: Img; path: string; areaServed: string; price?: string }) {
+  const offer = parsePrice(tour.price)
   return {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
@@ -65,16 +73,21 @@ export function getTourSchema(tour: { name: string; description: string; image: 
     ...(tour.image ? { image: tour.image.sourceUrl } : {}),
     provider: { "@id": organizationId() },
     itinerary: { "@type": "Place", name: tour.areaServed },
+    ...(offer
+      ? { offers: { "@type": "Offer", price: offer.price, priceCurrency: offer.currency, availability: "https://schema.org/InStock", url: `${siteUrl()}${tour.path}` } }
+      : {}),
   }
 }
 
-export function getArticleSchema(article: { title: string; description: string; image: Img; path: string }) {
+export function getArticleSchema(article: { title: string; description: string; image: Img; path: string; datePublished?: string; dateModified?: string }) {
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: article.title,
     description: article.description,
     ...(article.image ? { image: article.image.sourceUrl } : {}),
+    ...(article.datePublished ? { datePublished: article.datePublished } : {}),
+    ...(article.dateModified ? { dateModified: article.dateModified } : {}),
     mainEntityOfPage: `${siteUrl()}${article.path}`,
     author: { "@id": organizationId() },
     publisher: { "@id": organizationId() },
