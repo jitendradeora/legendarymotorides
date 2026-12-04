@@ -9,7 +9,7 @@ import type { Departure } from "@/lib/types"
 import { SmartLink } from "@/components/SmartLink"
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata((await getTourCalendarPage()).seo)
+  return buildMetadata((await getTourCalendarPage()).seo, undefined, "/tour-calendar")
 }
 
 /** Groups departures (already sorted by start date) into calendar months. */

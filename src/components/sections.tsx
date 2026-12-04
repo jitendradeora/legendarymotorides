@@ -1,6 +1,6 @@
 import { Icon } from "../icons"
 import LoadMore from "./LoadMore"
-import { alt, RichTitle, serializeJson, src } from "../lib/format"
+import { alt, plain, RichTitle, serializeJson, src } from "../lib/format"
 import type { Cta, Hero, Img, IntroBlock, Tour } from "../lib/types"
 import { SmartLink } from "@/components/SmartLink"
 
@@ -22,7 +22,7 @@ export function Breadcrumbs({ homeLabel, items }: { homeLabel: string; items: { 
 export function PageHero({ hero, eyebrow, title }: { hero: Pick<Hero, "eyebrow" | "title" | "description" | "image">; eyebrow?: string; title?: string }) {
   return (
     <section className="subhero">
-      {hero.image ? <img src={src(hero.image)} alt="" fetchPriority="high" /> : null}
+      {hero.image ? <img src={src(hero.image)} alt={alt(hero.image, title ?? plain(hero.title))} fetchPriority="high" /> : null}
       <div className="subhero-shade" />
       <div className="container subhero-content">
         <p className="eyebrow eyebrow-light"><span />{eyebrow ?? hero.eyebrow}</p>

@@ -6,7 +6,7 @@ import { alt, pad, RichTitle, src } from "@/lib/format"
 import { buildMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata((await getAboutPage()).seo)
+  return buildMetadata((await getAboutPage()).seo, undefined, "/about")
 }
 
 export default async function Page() {

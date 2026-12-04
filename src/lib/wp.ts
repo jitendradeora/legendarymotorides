@@ -27,12 +27,25 @@ function unwrap(value: unknown): unknown {
 }
 
 export async function gql<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
-  const response = await fetch(graphqlUrl(), {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ query, variables }),
-    next: { revalidate: 60, tags: ["wordpress"] },
-  })
+  const request = () =>
+    fetch(graphqlUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ query, variables }),
+      next: { revalidate: 60, tags: ["wordpress"] },
+    })
+  // One retry for a network error or a 5xx, so a brief WordPress hiccup does not turn a page into a 500.
+  let response: Response
+  try {
+    response = await request()
+    if (response.status >= 500) {
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      response = await request()
+    }
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    response = await request()
+  }
   if (!response.ok) throw new Error(`WordPress GraphQL request failed (${response.status}) at ${graphqlUrl()}`)
   const json = (await response.json()) as GraphQLResponse<unknown>
   if (json.errors?.length) throw new Error(`WordPress GraphQL error: ${json.errors.map((e) => e.message).join("; ")}`)

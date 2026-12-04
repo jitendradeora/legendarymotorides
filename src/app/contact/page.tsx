@@ -7,7 +7,7 @@ import { buildMetadata } from "@/lib/seo"
 import { SmartLink } from "@/components/SmartLink"
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata((await getContactPage()).seo)
+  return buildMetadata((await getContactPage()).seo, undefined, "/contact")
 }
 
 export default async function Page() {

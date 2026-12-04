@@ -13,7 +13,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const article = await getInsight((await params).slug)
-  return buildMetadata(article.seo, { title: article.title, description: article.description, image: article.image })
+  return buildMetadata(article.seo, { title: article.title, description: article.description, image: article.image }, `/insights/${article.slug}`)
 }
 
 export default async function Page({ params }: Params) {

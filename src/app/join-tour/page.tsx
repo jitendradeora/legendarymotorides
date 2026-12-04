@@ -7,7 +7,7 @@ import { getJoinTourPage, getSettings } from "@/lib/api"
 import { buildMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata((await getJoinTourPage()).seo)
+  return buildMetadata((await getJoinTourPage()).seo, undefined, "/join-tour")
 }
 
 export default async function Page() {

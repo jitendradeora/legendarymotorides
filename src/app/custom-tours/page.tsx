@@ -6,7 +6,7 @@ import { getCustomToursPage, getDestinations, getSettings } from "@/lib/api"
 import { buildMetadata } from "@/lib/seo"
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildMetadata((await getCustomToursPage()).seo)
+  return buildMetadata((await getCustomToursPage()).seo, undefined, "/custom-tours")
 }
 
 export default async function Page() {

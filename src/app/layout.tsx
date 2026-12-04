@@ -17,10 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: brand.siteName,
     authors: [{ name: brand.legalName, url: siteUrl() }],
     icons: { icon: "/favicon.svg" },
-    robots: { index: true, follow: true },
     openGraph: {
       type: "website",
-      url: siteUrl(),
       siteName: brand.siteName,
       title,
       description: seoDefaults.description,

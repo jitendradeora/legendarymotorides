@@ -2,20 +2,33 @@ import type { MetadataRoute } from "next"
 import { getAllSlugs } from "@/lib/api"
 import { siteUrl } from "@/lib/seo"
 
-const STATIC_ROUTES: [string, number][] = [
-  ["/", 1], ["/destinations", 0.9], ["/motorcycle-tours", 0.9], ["/tour-calendar", 0.8], ["/fixed-departures", 0.7],
-  ["/join-tour", 0.7], ["/custom-tours", 0.8], ["/insights", 0.7], ["/gallery", 0.5], ["/faq", 0.6], ["/about", 0.6], ["/contact", 0.6],
-  ["/terms-and-conditions", 0.3], ["/payment-policy", 0.3], ["/cancellation-and-refund", 0.3], ["/privacy-policy", 0.3],
+const STATIC_ROUTES = [
+  "/", "/destinations", "/motorcycle-tours", "/tour-calendar", "/fixed-departures", "/join-tour", "/custom-tours", "/insights",
+  "/gallery", "/faq", "/about", "/contact", "/terms-and-conditions", "/payment-policy", "/cancellation-and-refund", "/privacy-policy",
 ]
+
+/** WordPress returns dates like 2026-11-24T17:36:21 (site time, no zone); an unreadable value means "no lastmod". */
+function modifiedDate(value?: string | null) {
+  if (!value) return undefined
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : date
+}
 
 /** Sitemap built from WordPress content so new destinations, tours and insights appear automatically. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getAllSlugs()
   const base = siteUrl()
+  const entry = (path: string, modified?: string | null) => {
+    const lastModified = modifiedDate(modified)
+    return { url: path === "/" ? `${base}/` : `${base}${path}`, ...(lastModified ? { lastModified } : {}) }
+  }
+  const newest = [...slugs.destinations, ...slugs.tours, ...slugs.insights]
+    .map((item) => modifiedDate(item.modified)?.getTime() ?? 0)
+    .reduce((a, b) => Math.max(a, b), 0)
   return [
-    ...STATIC_ROUTES.map(([path, priority]) => ({ url: path === "/" ? `${base}/` : `${base}${path}`, priority })),
-    ...slugs.destinations.map((d) => ({ url: `${base}/destinations/${d.slug}`, priority: 0.8 })),
-    ...slugs.tours.map((t) => ({ url: `${base}/motorcycle-tours/${t.slug}`, priority: 0.9 })),
-    ...slugs.insights.map((a) => ({ url: `${base}/insights/${a.slug}`, priority: 0.6 })),
+    ...STATIC_ROUTES.map((path) => entry(path, path === "/" && newest ? new Date(newest).toISOString() : undefined)),
+    ...slugs.destinations.map((d) => entry(`/destinations/${d.slug}`, d.modified)),
+    ...slugs.tours.map((t) => entry(`/motorcycle-tours/${t.slug}`, t.modified)),
+    ...slugs.insights.map((a) => entry(`/insights/${a.slug}`, a.modified)),
   ]
 }

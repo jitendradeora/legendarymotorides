@@ -9,7 +9,12 @@ export const CTA = "cta { kicker title buttonLabel buttonUrl }"
 export const heading = (name: string, link = false) => `${name} { eyebrow title description ${link ? "linkLabel linkUrl" : ""} }`
 const PANEL = (name = "panel") => `${name} { eyebrow title text }`
 
-export const SETTINGS_QUERY = `{
+/**
+ * Site settings are fetched in two smaller requests and merged. WordPress answers 502 when one request returns too much at once,
+ * and every page needs the settings, so one big query would turn those 502s into 500s.
+ */
+export const SETTINGS_QUERIES = [
+  `{
   siteSettings { siteSettingsData {
     brand { logo { ${IMG} } siteName legalName tagline about footerSlogan }
     contact { email alternateEmail phones { display dial } street locality postalCode countryCode countryName companyLabel telephoneLabel emailLabel officeLabel }
@@ -18,14 +23,19 @@ export const SETTINGS_QUERY = `{
     header { navLinks { label url } ctaLabel ctaUrl }
     footer { exploreTitle exploreLinks { label url } contactTitle policyLinks { label url } }
     newsletter { eyebrow title copy emailLabel placeholder buttonLabel defaultNote successMessage errorMessage }
-    enquiryForm { nameLabel emailLabel destinationLabel destinationPlaceholder destinationUnsure extraDestinations { text } ridersLabel datesLabel datesPlaceholder durationLabel durationPlaceholder experienceLabel experiencePlaceholder experienceOptions { text } accommodationLabel accommodationPlaceholder accommodationOptions { text } messageLabel submitLabel note successMessage errorMessage }
-    joinForm { nameLabel emailLabel phoneLabel ridersLabel tourLabel departureLabel messageLabel submitLabel note successMessage errorMessage loadingLabel }
     forms { enquiryFormId joinFormId newsletterFormId }
     labels { home exploreDestination readArticle loadMore menuOpen menuClose moveTop playVideo closeVideo }
     notFound { code title text buttonLabel buttonUrl }
+  } }
+}`,
+  `{
+  siteSettings { siteSettingsData {
+    enquiryForm { nameLabel emailLabel destinationLabel destinationPlaceholder destinationUnsure extraDestinations { text } ridersLabel datesLabel datesPlaceholder durationLabel durationPlaceholder experienceLabel experiencePlaceholder experienceOptions { text } accommodationLabel accommodationPlaceholder accommodationOptions { text } messageLabel submitLabel note successMessage errorMessage }
+    joinForm { nameLabel emailLabel phoneLabel ridersLabel tourLabel departureLabel messageLabel submitLabel note successMessage errorMessage loadingLabel }
     seoDefaults { title description shareImage { ${IMG} } locale themeColor googleVerification bingVerification gtmId metaPixelId }
   } }
-}`
+}`,
+]
 
 const ORDER = "where: { orderby: { field: MENU_ORDER, order: ASC } }"
 
@@ -46,13 +56,17 @@ export const INSIGHTS_QUERY = `{ insights(first: 100, ${ORDER}) { nodes { ${INSI
 export const DEPARTURES_QUERY = `{ departures(first: 100, ${ORDER}) { nodes { title departureFields { tourName startDate datesLabel description duration riderPrice pillionPrice } } } }`
 export const TEAM_QUERY = `{ teamMembers(first: 100, ${ORDER}) { nodes { title teamMemberFields { role image { ${IMG} } bio } } } }`
 export const FAQS_QUERY = `{ faqs(first: 100, ${ORDER}) { nodes { title faqFields { answer } } } }`
-export const REVIEWS_QUERY = `{ testimonials(first: 100, ${ORDER}) { nodes { testimonialFields { quote author origin } } } }`
+/** Reviews are fetched in two smaller requests (quote, then author and origin) and merged by position; see SETTINGS_QUERIES. */
+export const REVIEWS_QUERIES = [
+  `{ testimonials(first: 100, ${ORDER}) { nodes { testimonialFields { quote } } } }`,
+  `{ testimonials(first: 100, ${ORDER}) { nodes { testimonialFields { author origin } } } }`,
+]
 export const VIDEOS_QUERY = `{ videoTestimonials(first: 100, ${ORDER}) { nodes { title videoTestimonialFields { youtubeId rider place } } } }`
 
 export const SLUGS_QUERY = `{
-  destinations(first: 100) { nodes { slug } }
-  tours(first: 100) { nodes { slug } }
-  insights(first: 100) { nodes { slug } }
+  destinations(first: 100) { nodes { slug modified } }
+  tours(first: 100) { nodes { slug modified } }
+  insights(first: 100) { nodes { slug modified } }
 }`
 
 /** Page content selections, keyed by page slug. Each is wrapped as page(id: slug) { <group> { ... } }. */

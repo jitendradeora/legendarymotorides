@@ -1,8 +1,8 @@
 import { cache } from "react"
 import { notFound } from "next/navigation"
 import {
-  DEPARTURES_QUERY, DESTINATIONS_QUERY, FAQS_QUERY, INSIGHTS_QUERY, PAGE_SELECTIONS, REVIEWS_QUERY,
-  SETTINGS_QUERY, SLUGS_QUERY, TEAM_QUERY, TOURS_QUERY, VIDEOS_QUERY,
+  DEPARTURES_QUERY, DESTINATIONS_QUERY, FAQS_QUERY, INSIGHTS_QUERY, PAGE_SELECTIONS, REVIEWS_QUERIES,
+  SETTINGS_QUERIES, SLUGS_QUERY, TEAM_QUERY, TOURS_QUERY, VIDEOS_QUERY,
 } from "./queries"
 import type {
   Cta, Departure, Destination, Faq, HeadingBlock, Hero, Img, Insight, IntroBlock, Panel, Review, Seo,
@@ -15,8 +15,8 @@ const list = <T,>(value: T[] | null | undefined): T[] => (Array.isArray(value) ?
 
 /* ---------- Site settings ---------- */
 export const getSettings = cache(async () => {
-  const data = await gql<{ siteSettings: { siteSettingsData: SiteSettings } }>(SETTINGS_QUERY)
-  return data.siteSettings.siteSettingsData
+  const parts = await Promise.all(SETTINGS_QUERIES.map((query) => gql<{ siteSettings: { siteSettingsData: Partial<SiteSettings> } }>(query)))
+  return Object.assign({}, ...parts.map((part) => part.siteSettings.siteSettingsData)) as SiteSettings
 })
 
 /* ---------- Collections ---------- */
@@ -54,8 +54,9 @@ export const getFaqs = cache(async (): Promise<Faq[]> => {
 })
 
 export const getReviews = cache(async (): Promise<Review[]> => {
-  const data = await gql<{ testimonials: { testimonialFields: Review }[] }>(REVIEWS_QUERY)
-  return list(data.testimonials).map((t) => t.testimonialFields)
+  const parts = await Promise.all(REVIEWS_QUERIES.map((query) => gql<{ testimonials: { testimonialFields: Partial<Review> }[] }>(query)))
+  const [first, ...rest] = parts.map((part) => list(part.testimonials))
+  return first.map((item, index) => Object.assign({}, item.testimonialFields, ...rest.map((other) => other[index]?.testimonialFields))) as Review[]
 })
 
 export const getVideos = cache(async (): Promise<Video[]> => {
@@ -79,8 +80,10 @@ export async function getInsight(slug: string) {
   return found
 }
 
+type Slug = { slug: string; modified?: string | null }
+
 export const getAllSlugs = cache(async () => {
-  const data = await gql<{ destinations: { slug: string }[]; tours: { slug: string }[]; insights: { slug: string }[] }>(SLUGS_QUERY)
+  const data = await gql<{ destinations: Slug[]; tours: Slug[]; insights: Slug[] }>(SLUGS_QUERY)
   return { destinations: list(data.destinations), tours: list(data.tours), insights: list(data.insights) }
 })
 

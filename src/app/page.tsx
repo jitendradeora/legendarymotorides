@@ -11,7 +11,7 @@ import { SmartLink } from "@/components/SmartLink"
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getHomePage()
-  return buildMetadata(page.seo)
+  return buildMetadata(page.seo, undefined, "/")
 }
 
 export default async function HomePage() {

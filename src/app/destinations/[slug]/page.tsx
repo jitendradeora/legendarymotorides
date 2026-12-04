@@ -14,7 +14,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const destination = await getDestination((await params).slug)
-  return buildMetadata(destination.seo, { title: destination.title, description: destination.description, image: destination.image })
+  return buildMetadata(destination.seo, { title: destination.title, description: destination.description, image: destination.image }, `/destinations/${destination.slug}`)
 }
 
 export default async function Page({ params }: Params) {

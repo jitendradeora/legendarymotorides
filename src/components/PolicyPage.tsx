@@ -8,7 +8,7 @@ import { ListingIntro } from "./sections"
 
 /** One template for every policy page; each page supplies only its WordPress slug. */
 export async function policyMetadata(slug: string): Promise<Metadata> {
-  return buildMetadata((await getPolicyPage(slug)).seo)
+  return buildMetadata((await getPolicyPage(slug)).seo, undefined, `/${slug}`)
 }
 
 export default async function PolicyPage({ slug }: { slug: string }) {

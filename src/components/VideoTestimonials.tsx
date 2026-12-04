@@ -24,7 +24,7 @@ export default function VideoTestimonials({ videos, playLabel, closeLabel }: Pro
           <article className="video-card" key={video.youtubeId}>
             <div className="video-frame">
               <button aria-label={`${playLabel} ${video.title}`} className="video-play" type="button" onClick={() => setActive(video)}>
-                <img src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`} alt="" />
+                <img src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`} alt={video.title} loading="lazy" />
                 <i aria-hidden="true"><Icon name="youtube" size={22} /></i>
               </button>
             </div>
