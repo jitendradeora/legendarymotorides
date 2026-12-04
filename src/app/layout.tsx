@@ -40,7 +40,9 @@ export async function generateViewport(): Promise<Viewport> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const settings = await getSettings()
-  const { gtmId, metaPixelId } = settings.seoDefaults
+  const { metaPixelId } = settings.seoDefaults
+  // The GTM ID set in WordPress (Site Settings > SEO defaults) wins; NEXT_PUBLIC_GTM_ID is the fallback.
+  const gtmId = settings.seoDefaults.gtmId || process.env.NEXT_PUBLIC_GTM_ID
   return (
     <html lang="en">
       <body>
