@@ -3,6 +3,8 @@
 import { FormEvent, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Icon } from "../icons"
+import { SENDING_LABEL, track } from "../lib/analytics"
+import FormSuccess from "./FormSuccess"
 import type { SiteSettings } from "../lib/types"
 
 export default function JoinTourForm({ form }: { form: SiteSettings["joinForm"] }) {
@@ -15,15 +17,25 @@ export default function JoinTourForm({ form }: { form: SiteSettings["joinForm"] 
     event.preventDefault()
     setStatus("sending")
     const values = Object.fromEntries(new FormData(event.currentTarget).entries())
+    const info = { form_name: "join_tour", tour: String(values.tour ?? ""), departure: String(values.dates ?? "") }
+    track("form_submit", info)
     const response = await fetch("/api/join-tour", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
     }).catch(() => null)
-    setStatus(response?.ok ? "sent" : "error")
+    if (response?.ok) {
+      setStatus("sent")
+      track("generate_lead", info)
+      track("form_success", info)
+    } else {
+      setStatus("error")
+      track("form_error", info)
+    }
   }
 
-  const note = status === "sent" ? form.successMessage : status === "error" ? form.errorMessage : form.note
+  const note = status === "error" ? form.errorMessage : form.note
+  if (status === "sent") return <FormSuccess message={form.successMessage} />
 
   return (
     <form className="enquiry-form enquiry-form-light" key={`${tour}-${dates}`} onSubmit={submit}>
@@ -40,7 +52,7 @@ export default function JoinTourForm({ form }: { form: SiteSettings["joinForm"] 
         <label>{form.departureLabel}<input required name="dates" defaultValue={dates} /></label>
       </div>
       <label>{form.messageLabel}<textarea name="message" rows={4} /></label>
-      <button className="button button-primary form-submit" type="submit" disabled={status === "sending"}>{form.submitLabel} <Icon name="arrow" /></button>
+      <button className="button button-primary form-submit" type="submit" disabled={status === "sending"}>{status === "sending" ? SENDING_LABEL : <>{form.submitLabel} <Icon name="arrow" /></>}</button>
       <p className="form-note" role="status">{note}</p>
     </form>
   )

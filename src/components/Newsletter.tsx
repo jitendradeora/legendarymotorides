@@ -2,25 +2,35 @@
 
 import { FormEvent, useState } from "react"
 import { Icon } from "../icons"
+import { SENDING_LABEL, track } from "../lib/analytics"
 import type { SiteSettings } from "../lib/types"
 
 export default function Newsletter({ content }: { content: SiteSettings["newsletter"] }) {
   const [message, setMessage] = useState("")
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const email = String(new FormData(form).get("email") || "")
+    const info = { form_name: "newsletter" }
+    setStatus("sending")
+    track("form_submit", info)
     const response = await fetch("/api/newsletter", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
-    })
-    if (!response.ok) {
+    }).catch(() => null)
+    if (!response?.ok) {
+      setStatus("error")
       setMessage(content.errorMessage)
+      track("form_error", info)
       return
     }
+    setStatus("sent")
     setMessage(content.successMessage)
+    track("generate_lead", info)
+    track("form_success", info)
     form.reset()
   }
 
@@ -38,9 +48,9 @@ export default function Newsletter({ content }: { content: SiteSettings["newslet
               {content.emailLabel}
               <input required type="email" name="email" autoComplete="email" placeholder={content.placeholder} />
             </label>
-            <button className="button button-primary" type="submit">{content.buttonLabel} <Icon name="arrow" /></button>
+            <button className="button button-primary" disabled={status === "sending"} type="submit">{status === "sending" ? SENDING_LABEL : <>{content.buttonLabel} <Icon name="arrow" /></>}</button>
           </div>
-          <p className="form-note">{message || content.defaultNote}</p>
+          <p className={`form-note ${status === "sent" ? "form-note-success" : ""}`} role="status">{message || content.defaultNote}</p>
         </form>
       </div>
     </section>

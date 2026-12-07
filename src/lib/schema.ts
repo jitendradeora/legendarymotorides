@@ -62,7 +62,7 @@ export function parsePrice(text: string | null | undefined) {
   return amount ? { price: amount, currency: "USD" } : null
 }
 
-export function getTourSchema(tour: { name: string; description: string; image: Img; path: string; areaServed: string; price?: string }) {
+export function getTourSchema(tour: { name: string; description: string; image: Img; path: string; areaServed: string; price?: string; itinerary?: { title: string; description?: string }[] }) {
   const offer = parsePrice(tour.price)
   return {
     "@context": "https://schema.org",
@@ -72,7 +72,17 @@ export function getTourSchema(tour: { name: string; description: string; image: 
     url: `${siteUrl()}${tour.path}`,
     ...(tour.image ? { image: tour.image.sourceUrl } : {}),
     provider: { "@id": organizationId() },
-    itinerary: { "@type": "Place", name: tour.areaServed },
+    itinerary: tour.itinerary?.length
+      ? {
+          "@type": "ItemList",
+          numberOfItems: tour.itinerary.length,
+          itemListElement: tour.itinerary.map((stop, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: { "@type": "TouristAttraction", name: stop.title, ...(stop.description ? { description: stop.description.slice(0, 300) } : {}) },
+          })),
+        }
+      : { "@type": "Place", name: tour.areaServed },
     ...(offer
       ? { offers: { "@type": "Offer", price: offer.price, priceCurrency: offer.currency, availability: "https://schema.org/InStock", url: `${siteUrl()}${tour.path}` } }
       : {}),

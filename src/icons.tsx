@@ -1,5 +1,6 @@
 export type IconName =
   | "arrow"
+  | "check"
   | "close"
   | "facebook"
   | "google"
@@ -29,6 +30,7 @@ export function Icon({ name, size = 20 }: IconProps) {
         <path d="m13 6 6 6-6 6" />
       </>
     ),
+    check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
     close: (
       <>
         <path d="m6 6 12 12" />

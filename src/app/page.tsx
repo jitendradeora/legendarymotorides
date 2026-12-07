@@ -4,7 +4,7 @@ import Shell from "@/components/Shell"
 import { Eyebrow } from "@/components/sections"
 import VideoTestimonials from "@/components/VideoTestimonials"
 import { Icon } from "@/icons"
-import { getDestinations, getFaqs, getHomePage, getReviews, getSettings, getVideos } from "@/lib/api"
+import { getDestinations, getFaqs, getHomePage, getReviews, getSettings, getTours, getVideos } from "@/lib/api"
 import { alt, decode, pad, RichTitle, src } from "@/lib/format"
 import { buildMetadata } from "@/lib/seo"
 import { SmartLink } from "@/components/SmartLink"
@@ -15,8 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [page, settings, allDestinations, reviews, videos, faqs] = await Promise.all([
-    getHomePage(), getSettings(), getDestinations(), getReviews(), getVideos(), getFaqs(),
+  const [page, settings, allDestinations, allTours, reviews, videos, faqs] = await Promise.all([
+    getHomePage(), getSettings(), getDestinations(), getTours(), getReviews(), getVideos(), getFaqs(),
   ])
   const { hero, philosophy, story, journal } = page
   const featuredDestinations = page.destinations.featured.flatMap((row) => (row.destination[0] ? [{ ...row.destination[0], title: decode(row.destination[0].title), subtitle: row.subtitle }] : []))
@@ -24,9 +24,11 @@ export default async function HomePage() {
   const otherDestinations = allDestinations.filter((d) => !featuredSlugs.has(d.slug))
   const featuredTours = page.tours.featured.flatMap((row) => (row.tour[0] ? [{ ...row.tour[0], title: decode(row.tour[0].title) }] : []))
   const featuredArticle = journal.featuredArticle[0] ? { ...journal.featuredArticle[0], title: decode(journal.featuredArticle[0].title) } : undefined
+  const featuredTourSlugs = new Set(featuredTours.map((t) => t.slug))
+  const otherTours = allTours.filter((t) => !featuredTourSlugs.has(t.slug))
   const [mainReview, ...otherReviews] = reviews
   const youtube = settings.socialLinks.find((link) => link.icon === "youtube")
-  const videoLink = page.videos.sourceUrl || youtube?.url || "#"
+  const videoLink = page.videos.sourceUrl || youtube?.url || ""
 
   return (
     <Shell variant="home">
@@ -95,7 +97,7 @@ export default async function HomePage() {
               <span>{page.destinations.alsoRidingLabel}</span>
               <p>
                 {otherDestinations.map((destination, index) => (
-                  <Fragment key={destination.slug}>{index > 0 ? <i /> : null}{destination.title}{" "}</Fragment>
+                  <Fragment key={destination.slug}>{index > 0 ? <i /> : null}<SmartLink href={`/destinations/${destination.slug}`}>{destination.title}</SmartLink>{" "}</Fragment>
                 ))}
               </p>
             </div>
@@ -129,6 +131,16 @@ export default async function HomePage() {
               </article>
             ))}
           </div>
+          {otherTours.length > 0 ? (
+            <div className="more-destinations more-tours">
+              <span>{page.tours.heading.linkLabel}</span>
+              <p>
+                {otherTours.map((tour, index) => (
+                  <Fragment key={tour.slug}>{index > 0 ? <i /> : null}<SmartLink href={`/motorcycle-tours/${tour.slug}`}>{decode(tour.title)}</SmartLink>{" "}</Fragment>
+                ))}
+              </p>
+            </div>
+          ) : null}
           <p className="availability-note">{page.tours.availabilityNote}</p>
         </div>
       </section>
@@ -192,7 +204,7 @@ export default async function HomePage() {
               <p>{page.videos.heading.description}</p>
             </div>
             <VideoTestimonials videos={videos} playLabel={settings.labels.playVideo} closeLabel={settings.labels.closeVideo} />
-            <SmartLink className="testimonial-source" href={videoLink} target="_blank" rel="noreferrer">{page.videos.sourceLabel} <Icon name="arrow" /></SmartLink>
+            {videoLink ? <SmartLink className="testimonial-source" href={videoLink} target="_blank" rel="noreferrer">{page.videos.sourceLabel} <Icon name="arrow" /></SmartLink> : null}
           </div>
         </div>
       </section>

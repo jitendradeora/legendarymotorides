@@ -2,6 +2,8 @@
 
 import { FormEvent, useState } from "react"
 import { Icon } from "../icons"
+import { SENDING_LABEL, track } from "../lib/analytics"
+import FormSuccess from "./FormSuccess"
 import { texts } from "../lib/format"
 import type { SiteSettings } from "../lib/types"
 
@@ -15,6 +17,8 @@ export default function EnquiryForm({ form, destinations, compact = false }: Pro
     const element = event.currentTarget
     setStatus("sending")
     const values = Object.fromEntries(new FormData(element).entries())
+    const info = { form_name: "enquiry", destination: String(values.destination ?? "") }
+    track("form_submit", info)
     const response = await fetch("/api/enquiry", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -22,16 +26,21 @@ export default function EnquiryForm({ form, destinations, compact = false }: Pro
     }).catch(() => null)
     if (response?.ok) {
       setStatus("sent")
+      track("generate_lead", info)
+      track("form_success", info)
       element.reset()
     } else {
       setStatus("error")
+      track("form_error", info)
     }
   }
 
   // Destinations that have a page, then the extra states added in WordPress Site Settings.
   const options = [...destinations, ...texts(form.extraDestinations)].filter((name, i, all) => all.findIndex((n) => n.toLowerCase() === name.toLowerCase()) === i)
 
-  const note = status === "sent" ? form.successMessage : status === "error" ? form.errorMessage : form.note
+  const note = status === "error" ? form.errorMessage : form.note
+
+  if (status === "sent") return <FormSuccess message={form.successMessage} />
 
   return (
     <form className={`enquiry-form ${compact ? "enquiry-form-light" : ""}`} onSubmit={submit}>
@@ -71,7 +80,7 @@ export default function EnquiryForm({ form, destinations, compact = false }: Pro
         </label>
       </div>
       <label>{form.messageLabel}<textarea name="message" rows={4} /></label>
-      <button className="button button-primary form-submit" type="submit" disabled={status === "sending"}>{form.submitLabel} <Icon name="arrow" /></button>
+      <button className="button button-primary form-submit" type="submit" disabled={status === "sending"}>{status === "sending" ? SENDING_LABEL : <>{form.submitLabel} <Icon name="arrow" /></>}</button>
       <p className="form-note" role="status">{note}</p>
     </form>
   )

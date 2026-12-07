@@ -21,7 +21,8 @@ export default async function Page({ params }: Params) {
   const { slug } = await params
   const [destination, page, settings, tours] = await Promise.all([getDestination(slug), getDestinationsPage(), getSettings(), getTours()])
   const { detail } = page
-  const related = tours.filter((tour) => destination.relatedTours.some((item) => item.slug === tour.slug))
+  // Tours picked in WordPress plus every tour that belongs to this destination.
+  const related = tours.filter((tour) => tour.destination?.slug === destination.slug || destination.relatedTours.some((item) => item.slug === tour.slug))
   const path = `/destinations/${destination.slug}`
   const cta = { kicker: detail.ctaKicker, title: fill(detail.ctaTitle, { name: destination.title }), buttonLabel: detail.ctaButtonLabel, buttonUrl: detail.ctaButtonUrl }
   const schema = {

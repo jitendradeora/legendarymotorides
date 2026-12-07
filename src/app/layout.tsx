@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import Script from "next/script"
+import AnalyticsEvents from "@/components/AnalyticsEvents"
 import { getSettings } from "@/lib/api"
 import { getSiteSchema, serializeSchema } from "@/lib/schema"
 import { siteUrl } from "@/lib/seo"
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </Script>
         ) : null}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeSchema(getSiteSchema(settings)) }} />
+        <AnalyticsEvents />
         {children}
       </body>
     </html>
