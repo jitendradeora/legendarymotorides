@@ -14,6 +14,7 @@ export type IconName =
   | "up"
   | "x"
   | "youtube"
+  | "zoom"
 
 interface IconProps {
   name: IconName
@@ -62,6 +63,14 @@ export function Icon({ name, size = 20 }: IconProps) {
       <>
         <rect x="3" y="5" width="18" height="14" rx="1" />
         <path d="m4 7 8 6 8-6" />
+      </>
+    ),
+    zoom: (
+      <>
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+        <path d="M11 8.5v5" />
+        <path d="M8.5 11h5" />
       </>
     ),
     menu: (
