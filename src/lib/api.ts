@@ -2,7 +2,7 @@ import { cache } from "react"
 import { notFound } from "next/navigation"
 import {
   DEPARTURES_QUERY, DESTINATIONS_QUERY, FAQS_QUERY, INSIGHTS_QUERY, PAGE_SELECTIONS, REVIEWS_QUERIES,
-  INSIGHT_DATES_QUERY, SETTINGS_QUERIES, SLUGS_QUERY, TEAM_QUERY, TOURS_QUERY, VIDEOS_QUERY,
+  INSIGHT_DATES_QUERY, MODIFIED_QUERIES, SETTINGS_QUERIES, SLUGS_QUERY, TEAM_QUERY, TOURS_QUERY, VIDEOS_QUERY,
 } from "./queries"
 import type {
   Cta, Departure, Destination, Faq, HeadingBlock, Hero, Img, Insight, IntroBlock, Panel, Review, Seo,
@@ -98,6 +98,42 @@ export const getInsightDates = cache(async (slug: string) => {
 export const getAllSlugs = cache(async () => {
   const data = await gql<{ destinations: Slug[]; tours: Slug[]; insights: Slug[] }>(SLUGS_QUERY)
   return { destinations: list(data.destinations), tours: list(data.tours), insights: list(data.insights) }
+})
+
+/**
+ * Last-modified time for each static page, keyed by path (for example "/faq"). A page counts as changed when its own
+ * WordPress Page or any post type that fills it (FAQs, team, departures, tours, destinations, insights) is edited.
+ */
+export const getStaticPageDates = cache(async (): Promise<Record<string, string>> => {
+  const time = (value?: string | null) => {
+    const t = value ? new Date(value).getTime() : NaN
+    return Number.isNaN(t) ? 0 : t
+  }
+  const newest = (items: { modified?: string | null }[]) => items.reduce((max, item) => Math.max(max, time(item.modified)), 0)
+  const safe = async <T,>(query: string, key: string): Promise<{ modified?: string | null; uri?: string }[]> => {
+    try {
+      const data = await gql<Record<string, { modified?: string | null; uri?: string }[]>>(query)
+      return list(data[key])
+    } catch {
+      return []
+    }
+  }
+  const [pages, faqs, team, departures, slugs] = await Promise.all([
+    safe(MODIFIED_QUERIES.pages, "pages"), safe(MODIFIED_QUERIES.faqs, "faqs"), safe(MODIFIED_QUERIES.team, "teamMembers"),
+    safe(MODIFIED_QUERIES.departures, "departures"), getAllSlugs().catch(() => ({ destinations: [], tours: [], insights: [] })),
+  ])
+  const feeds: Record<string, number> = {
+    "/faq": newest(faqs), "/about": newest(team), "/tour-calendar": newest(departures), "/fixed-departures": newest(departures),
+    "/motorcycle-tours": newest(slugs.tours), "/destinations": newest(slugs.destinations), "/insights": newest(slugs.insights),
+  }
+  const dates: Record<string, string> = {}
+  for (const page of pages) {
+    const path = `/${(page.uri ?? "").replace(/^\/|\/$/g, "")}`
+    const latest = Math.max(time(page.modified), feeds[path] ?? 0)
+    if (path !== "/" && latest) dates[path] = new Date(latest).toISOString()
+  }
+  for (const [path, latest] of Object.entries(feeds)) if (latest && !dates[path]) dates[path] = new Date(latest).toISOString()
+  return dates
 })
 
 /* ---------- Page content ---------- */

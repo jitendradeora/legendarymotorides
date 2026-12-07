@@ -72,6 +72,14 @@ export const SLUGS_QUERY = `{
   insights(first: 100) { nodes { slug modified } }
 }`
 
+/** "Last modified" dates for the static pages and for the post types that feed them. Each is its own small query so one failure cannot take the others down. */
+export const MODIFIED_QUERIES = {
+  pages: `{ pages(first: 100) { nodes { uri modified } } }`,
+  faqs: `{ faqs(first: 100) { nodes { modified } } }`,
+  team: `{ teamMembers(first: 100) { nodes { modified } } }`,
+  departures: `{ departures(first: 100) { nodes { modified } } }`,
+}
+
 /** Page content selections, keyed by page slug. Each is wrapped as page(id: slug) { <group> { ... } }. */
 export const PAGE_SELECTIONS: Record<string, { group: string; fields: string }> = {
   home: {
