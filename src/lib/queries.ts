@@ -17,7 +17,7 @@ export const SETTINGS_QUERIES = [
   `{
   siteSettings { siteSettingsData {
     brand { logo { ${IMG} } siteName legalName tagline about footerSlogan }
-    contact { email alternateEmail phones { display dial } street locality postalCode countryCode countryName companyLabel telephoneLabel emailLabel officeLabel }
+    contact { email alternateEmail whatsappNumber whatsappLabel whatsappMessage phones { display dial } street locality postalCode countryCode countryName companyLabel telephoneLabel emailLabel officeLabel }
     socialLinks { name icon url }
     reviewLinks { name icon url }
     header { navLinks { label url } ctaLabel ctaUrl }
@@ -46,14 +46,14 @@ const TOUR_FIELDS = `slug title tourCategories { nodes { name slug } } tourField
   destination { nodes { ... on Destination { slug title } } }
   place description image { ${IMG} } duration distance price season ridingDays accommodation terrain dailyRide groupSize
   departures { text } priceNotes { text } highlights { text }
-  itinerary { phase title description } includes { text } excludes { text } mapStops { text } ${SEO}
+  itinerary { phase title description } includes { text } excludes { text } mapStops { text } pillionPrice extraPrices { label price } groupOfferNote mapImage { ${IMG} } whatToBring { text } bikeGear { text } ${SEO}
 }`
 export const TOURS_QUERY = `{ tours(first: 100, ${ORDER}) { nodes { ${TOUR_FIELDS} } } }`
 
 const INSIGHT_FIELDS = `slug title insightFields { category description image { ${IMG} } sections { heading body } ${SEO} }`
 export const INSIGHTS_QUERY = `{ insights(first: 100, ${ORDER}) { nodes { ${INSIGHT_FIELDS} } } }`
 
-export const DEPARTURES_QUERY = `{ departures(first: 100, ${ORDER}) { nodes { title departureFields { tourName startDate datesLabel description duration riderPrice pillionPrice } } } }`
+export const DEPARTURES_QUERY = `{ departures(first: 100, ${ORDER}) { nodes { title departureFields { tourName startDate datesLabel description duration riderPrice pillionPrice availability } } } }`
 export const TEAM_QUERY = `{ teamMembers(first: 100, ${ORDER}) { nodes { title teamMemberFields { role image { ${IMG} } bio } } } }`
 export const FAQS_QUERY = `{ faqs(first: 100, ${ORDER}) { nodes { title faqFields { answer } } } }`
 /** Reviews are fetched in two smaller requests (quote, then author and origin) and merged by position; see SETTINGS_QUERIES. */
@@ -91,6 +91,8 @@ export const PAGE_SELECTIONS: Record<string, { group: string; fields: string }> 
       story { image { ${IMG} } captionTop captionMain captionBottom eyebrow title body features { icon title text } buttonLabel buttonUrl }
       testimonials { ${heading("heading")} reviewLabel }
       videos { ${heading("heading")} sourceLabel sourceUrl }
+      offer { enabled eyebrow badge title text note buttonLabel buttonUrl }
+      why { enabled eyebrow title linkLabel linkUrl items { title text } }
       journal { ${heading("heading")} featuredKicker featuredLinkLabel featuredArticle { nodes { ... on Insight { slug title insightFields { image { ${IMG} } } } } } list { label title url } }
       faq { eyebrow title intro linkLabel linkUrl count }`,
   },
@@ -102,7 +104,7 @@ export const PAGE_SELECTIONS: Record<string, { group: string; fields: string }> 
   "motorcycle-tours": {
     group: "toursPage",
     fields: `${SEO} ${INTRO} ${CTA}
-      detail { breadcrumbLabel heroEyebrowSuffix durationLabel distanceLabel ridingDaysLabel seasonLabel priceLabel overviewEyebrow overviewTitle highlightsLabel highlightsCountSuffix terrainLabel dailyLabel staysLabel groupLabel departuresIndex departuresEyebrow departuresTitle departuresIntro packageLabel availabilityLabel departureCardLabel departureEnquireLabel departureUrl itineraryEyebrow itineraryTitle itineraryText itineraryFallback mapEyebrow mapTitle mapText includedTitle excludedTitle policyLabel policyLinks { label url } ctaKicker ctaTitle ctaButtonLabel ctaButtonUrl }`,
+      detail { breadcrumbLabel heroEyebrowSuffix durationLabel distanceLabel ridingDaysLabel seasonLabel priceLabel overviewEyebrow overviewTitle highlightsLabel highlightsCountSuffix terrainLabel dailyLabel staysLabel groupLabel departuresIndex departuresEyebrow departuresTitle departuresIntro packageLabel availabilityLabel departureCardLabel departureEnquireLabel departureUrl pricingEyebrow pricingTitle riderLabel pillionLabel bringEyebrow bringTitle bringIntro bringPersonalTitle bringGearTitle itineraryEyebrow itineraryTitle itineraryText itineraryFallback mapEyebrow mapTitle mapText includedTitle excludedTitle policyLabel policyLinks { label url } ctaKicker ctaTitle ctaButtonLabel ctaButtonUrl }`,
   },
   "fixed-departures": { group: "fixedDeparturesPage", fields: `${SEO} ${INTRO} ${CTA}` },
   "tour-calendar": {

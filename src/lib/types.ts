@@ -14,6 +14,9 @@ export type SiteSettings = {
     email: string
     alternateEmail: string
     phones: { display: string; dial: string }[]
+    whatsappNumber?: string | null
+    whatsappLabel?: string | null
+    whatsappMessage?: string | null
     street: string
     locality: string
     postalCode: string
@@ -139,6 +142,12 @@ export type Tour = {
   includes: Text[]
   excludes: Text[]
   mapStops: Text[]
+  pillionPrice?: string | null
+  extraPrices?: { label: string; price: string }[] | null
+  groupOfferNote?: string | null
+  mapImage?: Img
+  whatToBring?: Text[] | null
+  bikeGear?: Text[] | null
   seo: Seo
 }
 
@@ -151,6 +160,8 @@ export type Departure = {
   duration: string
   riderPrice: string
   pillionPrice: string
+  /** "open" (or empty) or "booked" (Fully Booked). Set per departure in WordPress. */
+  availability?: string | string[] | null
 }
 
 export type Insight = {

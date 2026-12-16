@@ -148,6 +148,8 @@ async function loadPage<T>(slug: string, selection: string): Promise<T> {
 type Base = { seo: Seo }
 export type HomePageData = Base & {
   hero: Hero
+  why: { enabled: boolean | null; eyebrow: string | null; title: string | null; linkLabel: string | null; linkUrl: string | null; items: { title: string; text: string }[] | null }
+  offer: { enabled: boolean | null; eyebrow: string | null; badge: string | null; title: string | null; text: string | null; note: string | null; buttonLabel: string | null; buttonUrl: string | null }
   philosophy: { toplineLeft: string; toplineRight: string; eyebrow: string; title: string; lead: string; linkLabel: string; linkUrl: string; proof: { value: string; label: string }[] }
   destinations: {
     heading: HeadingBlock
@@ -186,7 +188,8 @@ export type ToursPageData = Base & {
     | "breadcrumbLabel" | "heroEyebrowSuffix" | "durationLabel" | "distanceLabel" | "ridingDaysLabel" | "seasonLabel" | "priceLabel"
     | "overviewEyebrow" | "overviewTitle" | "highlightsLabel" | "highlightsCountSuffix" | "terrainLabel" | "dailyLabel" | "staysLabel"
     | "groupLabel" | "departuresIndex" | "departuresEyebrow" | "departuresTitle" | "departuresIntro" | "packageLabel" | "availabilityLabel"
-    | "departureCardLabel" | "departureEnquireLabel" | "departureUrl" | "itineraryEyebrow" | "itineraryTitle" | "itineraryText"
+    | "departureCardLabel" | "departureEnquireLabel" | "departureUrl" | "pricingEyebrow" | "pricingTitle" | "riderLabel" | "pillionLabel"
+    | "bringEyebrow" | "bringTitle" | "bringIntro" | "bringPersonalTitle" | "bringGearTitle" | "itineraryEyebrow" | "itineraryTitle" | "itineraryText"
     | "itineraryFallback" | "mapEyebrow" | "mapTitle" | "mapText" | "includedTitle" | "excludedTitle" | "policyLabel"
     | "ctaKicker" | "ctaTitle" | "ctaButtonLabel" | "ctaButtonUrl",
     string

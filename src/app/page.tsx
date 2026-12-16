@@ -18,7 +18,7 @@ export default async function HomePage() {
   const [page, settings, allDestinations, allTours, reviews, videos, faqs] = await Promise.all([
     getHomePage(), getSettings(), getDestinations(), getTours(), getReviews(), getVideos(), getFaqs(),
   ])
-  const { hero, philosophy, story, journal } = page
+  const { hero, philosophy, story, journal, offer, why } = page
   const featuredDestinations = page.destinations.featured.flatMap((row) => (row.destination[0] ? [{ ...row.destination[0], title: decode(row.destination[0].title), subtitle: row.subtitle }] : []))
   const featuredSlugs = new Set(featuredDestinations.map((d) => d.slug))
   const otherDestinations = allDestinations.filter((d) => !featuredSlugs.has(d.slug))
@@ -68,6 +68,26 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {why.enabled && why.items?.length ? (
+        <section className="why-section section-light" aria-labelledby="why-title">
+          <div className="container">
+            <div className="section-heading">
+              <div>{why.eyebrow ? <Eyebrow>{why.eyebrow}</Eyebrow> : null}<h2 id="why-title"><RichTitle text={why.title ?? ""} /></h2></div>
+              {why.linkLabel && why.linkUrl ? <SmartLink className="text-link" href={why.linkUrl}>{why.linkLabel} <Icon name="arrow" size={18} /></SmartLink> : null}
+            </div>
+            <div className="why-grid">
+              {why.items.map((item, index) => (
+                <article className="why-card" key={item.title}>
+                  <span className="why-number">{pad(index + 1)}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="destinations section-light" id="destinations">
         <div className="container">
@@ -145,6 +165,25 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {offer.enabled && offer.title ? (
+        <section className="offer-section" aria-labelledby="offer-title">
+          <div className="container">
+            <div className="offer-card">
+              {offer.badge ? <div className="offer-badge" aria-hidden="true"><strong>{offer.badge}</strong></div> : null}
+              <div className="offer-copy">
+                {offer.eyebrow ? <Eyebrow light>{offer.eyebrow}</Eyebrow> : null}
+                <h2 id="offer-title"><RichTitle text={offer.title} /></h2>
+                {offer.text ? <p>{offer.text}</p> : null}
+                {offer.note ? <small>{offer.note}</small> : null}
+              </div>
+              {offer.buttonLabel && offer.buttonUrl ? (
+                <SmartLink className="button button-primary offer-button" href={offer.buttonUrl}>{offer.buttonLabel} <Icon name="arrow" size={19} /></SmartLink>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <section className="story section-sand" id="story">
         <div className="container story-grid">
           <div className="story-image-wrap">
@@ -195,7 +234,7 @@ export default async function HomePage() {
           <div className="review-row">
             <span>{page.testimonials.reviewLabel}</span>
             {settings.reviewLinks.map((review) => (
-              <SmartLink key={review.name} href={review.url} target="_blank" rel="noopener noreferrer" aria-label={review.name}><Icon name={review.icon} size={18} /></SmartLink>
+              <SmartLink key={review.name} className={review.icon === "tripadvisor" ? "review-tripadvisor" : undefined} href={review.url} target="_blank" rel="noopener noreferrer" aria-label={review.name}><Icon name={review.icon} size={review.icon === "tripadvisor" ? 34 : 18} /></SmartLink>
             ))}
           </div>
           <div className="video-testimonials" id="video-testimonials">

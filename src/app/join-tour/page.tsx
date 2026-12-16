@@ -5,6 +5,7 @@ import Shell from "@/components/Shell"
 import { ListingIntro } from "@/components/sections"
 import { getJoinTourPage, getSettings } from "@/lib/api"
 import { buildMetadata } from "@/lib/seo"
+import { getWhatsapp } from "@/lib/whatsapp"
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata((await getJoinTourPage()).seo, undefined, "/join-tour")
@@ -23,7 +24,7 @@ export default async function Page() {
             <p>{page.panel.text}</p>
           </div>
           <Suspense fallback={<p className="form-note">{settings.joinForm.loadingLabel}</p>}>
-            <JoinTourForm form={settings.joinForm} />
+            <JoinTourForm form={settings.joinForm} whatsapp={getWhatsapp(settings.contact)} />
           </Suspense>
         </div>
       </section>

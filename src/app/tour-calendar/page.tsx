@@ -4,6 +4,7 @@ import { ListingIntro } from "@/components/sections"
 import { Icon } from "@/icons"
 import { getDepartures, getSettings, getTourCalendarPage } from "@/lib/api"
 import { pad } from "@/lib/format"
+import { getWhatsapp, whatsappLink } from "@/lib/whatsapp"
 import { buildMetadata } from "@/lib/seo"
 import type { Departure } from "@/lib/types"
 import { SmartLink } from "@/components/SmartLink"
@@ -32,6 +33,7 @@ export default async function Page() {
   const [page, departures, settings] = await Promise.all([getTourCalendarPage(), getDepartures(), getSettings()])
   const months = groupByMonth(departures)
   const { labels } = page
+  const whatsapp = getWhatsapp(settings.contact)
 
   return (
     <Shell>
@@ -52,15 +54,23 @@ export default async function Page() {
                 <div className="calendar-tours">
                   {month.tours.map((tour) => {
                     const join = new URLSearchParams({ tour: tour.tourName, dates: tour.datesLabel })
+                    const booked = [tour.availability].flat().includes("booked")
                     return (
-                      <article className="calendar-tour" key={`${tour.startDate}-${tour.tourName}`}>
+                      <article className={`calendar-tour${booked ? " is-booked" : ""}`} key={`${tour.startDate}-${tour.tourName}`}>
                         <div className="calendar-date"><small>{labels.departure}</small><strong>{tour.datesLabel}</strong></div>
-                        <div className="calendar-name"><small>{tour.duration}</small><h3>{tour.tourName}</h3><p>{tour.description}</p></div>
+                        <div className="calendar-name"><small>{tour.duration}</small><h3>{tour.tourName}</h3><p>{tour.description}</p><span className={`availability ${booked ? "availability-booked" : "availability-open"}`}>{booked ? "Fully Booked" : "Open"}</span></div>
                         <div className="calendar-price">
                           <span><small>{labels.rider}</small><strong>{tour.riderPrice}</strong></span>
                           <span><small>{labels.pillion}</small><strong>{tour.pillionPrice}</strong></span>
                         </div>
-                        <SmartLink className="calendar-join" href={`${labels.joinUrl}?${join.toString()}`}>{labels.join} <Icon name="arrow" size={16} /></SmartLink>
+                        {booked
+                          ? <span className="calendar-join calendar-join-disabled" aria-disabled="true">Fully Booked</span>
+                          : (
+                            <div className="calendar-actions">
+                              <SmartLink className="calendar-join" href={`${labels.joinUrl}?${join.toString()}`}>{labels.join} <Icon name="arrow" size={16} /></SmartLink>
+                              {whatsapp ? <a className="calendar-whatsapp" href={whatsappLink(whatsapp, tour.tourName, tour.datesLabel)} target="_blank" rel="noreferrer">{whatsapp.label}</a> : null}
+                            </div>
+                          )}
                       </article>
                     )
                   })}

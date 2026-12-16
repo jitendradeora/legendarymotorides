@@ -6,8 +6,8 @@ export function SocialLinks({ links, className = "social-links" }: { links: Soci
   return (
     <div className={className}>
       {links.map((social) => (
-        <SmartLink key={social.name} href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.name}>
-          <Icon name={social.icon} size={18} />
+        <SmartLink key={social.name} className={social.icon === "tripadvisor" ? "social-tripadvisor" : undefined} href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.name}>
+          <Icon name={social.icon} size={social.icon === "tripadvisor" ? 30 : 18} />
         </SmartLink>
       ))}
     </div>

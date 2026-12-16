@@ -335,3 +335,34 @@
 .tour-category-nav a { border: 1px solid #c7c0b4; border-radius: 999px; font-size: .74rem; font-weight: 600; letter-spacing: .09em; padding: .7rem 1.2rem; text-transform: uppercase; transition: background var(--transition-fast), color var(--transition-fast); }
 .tour-category-nav a:hover { background: var(--color-background-dark); color: var(--color-white); }
 .load-more { display: flex; justify-content: center; margin-top: 2.5rem; }
+
+.availability { border-radius: 999px; display: inline-block; font-size: .62rem; font-weight: 600; letter-spacing: .1em; margin-top: .7rem; padding: .25rem .7rem; text-transform: uppercase; }
+.availability-open { background: #e3f1e3; color: #1f5a2a; }
+.availability-booked { background: #f4dede; color: #8a1f1f; }
+.calendar-tour.is-booked { opacity: .8; }
+.calendar-join-disabled { background: #cfc8bb; color: #5c5d57; cursor: not-allowed; pointer-events: none; }
+
+.calendar-actions { display: grid; gap: .5rem; }
+.calendar-whatsapp, .form-whatsapp { align-items: center; background: #25d366; color: #0b2e17; display: inline-flex; font-size: .68rem; font-weight: 600; justify-content: center; letter-spacing: .08em; min-height: 44px; padding: 0 .9rem; text-align: center; text-transform: uppercase; white-space: nowrap; }
+.calendar-whatsapp:hover, .form-whatsapp:hover { background: #1ebe5b; }
+.form-whatsapp { border: 0; cursor: pointer; margin-top: .75rem; width: 100%; }
+
+/* Tour page: prices, map image, what to bring */
+.pricing-section { margin-top: 4rem; }
+.pricing-heading h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); margin: 0 0 1.5rem; }
+.pricing-grid { display: grid; gap: 1px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.pricing-card { background: #fffdf8; border: 1px solid #d8d1c5; display: grid; gap: .6rem; margin: -1px 0 0 -1px; padding: 1.4rem; }
+.pricing-card small { color: #696a64; font-size: .66rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.pricing-card strong { font-size: 1.25rem; }
+.pricing-main { background: #160d08; border-color: #160d08; color: #fff; }
+.pricing-main small { color: #d9b9a7; }
+.pricing-offer { background: #fdeee6; border-left: 4px solid var(--color-accent); color: #7c2208; font-weight: 600; margin: 1.2rem 0 0; padding: 1rem 1.2rem; }
+.tour-map-image { background: #fff; display: block; height: auto; max-width: 100%; width: 100%; }
+.bring-section { margin-top: 4rem; }
+.bring-section h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); margin: 0 0 .8rem; }
+.bring-intro { color: #5c5d57; max-width: 760px; }
+.bring-grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 1.8rem; }
+.bring-grid h3 { border-bottom: 2px solid var(--color-accent); display: inline-block; font-size: 1rem; letter-spacing: .08em; margin: 0 0 1rem; padding-bottom: .4rem; text-transform: uppercase; }
+.bring-grid ul { display: grid; gap: .55rem; list-style: none; margin: 0; padding: 0; }
+.bring-grid li { padding-left: 1.5rem; position: relative; }
+.bring-grid li::before { color: var(--color-accent); content: "\2713"; font-weight: 700; left: 0; position: absolute; }

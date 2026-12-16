@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import Shell from "@/components/Shell"
 import { Breadcrumbs, Conversion, JsonLd, PageHero, TourRow } from "@/components/sections"
 import { Icon, RouteMap } from "@/icons"
-import { getAllSlugs, getDestinationsPage, getSettings, getTour, getTours, getToursPage } from "@/lib/api"
-import { fill, pad, texts } from "@/lib/format"
+import { getAllSlugs, getDestinationsPage, getSettings, getTour, getTourCalendarPage, getTours, getToursPage } from "@/lib/api"
+import { alt, fill, pad, src, texts } from "@/lib/format"
 import { getBreadcrumbSchema, getTourSchema } from "@/lib/schema"
 import { buildMetadata } from "@/lib/seo"
 import { SmartLink } from "@/components/SmartLink"
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function Page({ params }: Params) {
   const { slug } = await params
-  const [tour, page, settings, allTours, destinationsPage] = await Promise.all([getTour(slug), getToursPage(), getSettings(), getTours(), getDestinationsPage()])
+  const [tour, page, settings, allTours, destinationsPage, calendar] = await Promise.all([getTour(slug), getToursPage(), getSettings(), getTours(), getDestinationsPage(), getTourCalendarPage()])
   const d = page.detail
   const highlights = texts(tour.highlights)
   const departures = texts(tour.departures)
@@ -88,13 +88,22 @@ export default async function Page({ params }: Params) {
                   <article className="departure-card" key={departure}>
                     <span className="departure-number">{pad(index + 1)}</span>
                     <div><small>{d.departureCardLabel}</small><strong>{departure}</strong></div>
-                    <SmartLink href={d.departureUrl} aria-label={fill(d.departureEnquireLabel, { dates: departure })}><Icon name="arrow" /></SmartLink>
+                    <SmartLink href={`${calendar.labels.joinUrl}?${new URLSearchParams({ tour: tour.title, dates: departure }).toString()}`} aria-label={fill(d.departureEnquireLabel, { dates: departure })}><Icon name="arrow" /></SmartLink>
                   </article>
                 ))}
               </div>
               {priceNotes.length > 0 ? <div className="tour-price-notes">{priceNotes.map((note) => <small key={note}>{note}</small>)}</div> : null}
             </section>
           ) : null}
+          <section className="pricing-section">
+            <div className="pricing-heading"><p className="eyebrow"><span />{d.pricingEyebrow}</p><h2>{d.pricingTitle}</h2></div>
+            <div className="pricing-grid">
+              <div className="pricing-card pricing-main"><small>{d.riderLabel}</small><strong>{tour.price}</strong></div>
+              {tour.pillionPrice ? <div className="pricing-card"><small>{d.pillionLabel}</small><strong>{tour.pillionPrice}</strong></div> : null}
+              {(tour.extraPrices ?? []).map((extra) => <div className="pricing-card" key={extra.label}><small>{extra.label}</small><strong>{extra.price}</strong></div>)}
+            </div>
+            {tour.groupOfferNote ? <p className="pricing-offer">{tour.groupOfferNote}</p> : null}
+          </section>
           <section className="itinerary-section">
             <div className="itinerary-heading">
               <p className="eyebrow"><span />{d.itineraryEyebrow}</p>
@@ -113,7 +122,7 @@ export default async function Page({ params }: Params) {
           </section>
           <section className="tour-map-section">
             <div><p className="eyebrow eyebrow-light"><span />{d.mapEyebrow}</p><h2>{d.mapTitle}</h2><p>{d.mapText}</p></div>
-            <RouteMap stops={texts(tour.mapStops)} />
+            {tour.mapImage ? <img className="tour-map-image" src={src(tour.mapImage)} alt={alt(tour.mapImage, `${tour.title} route map`)} loading="lazy" /> : <RouteMap stops={texts(tour.mapStops)} />}
           </section>
           <section className="included-section">
             <div className="included-column"><span className="included-mark">+</span><h2>{d.includedTitle}</h2><ul>{texts(tour.includes).map((item) => <li key={item}>{item}</li>)}</ul></div>
@@ -127,6 +136,17 @@ export default async function Page({ params }: Params) {
               ) : null}
               {related.map((item) => <TourRow key={item.slug} tour={item} />)}
             </div>
+          ) : null}
+          {texts(tour.whatToBring).length > 0 || texts(tour.bikeGear).length > 0 ? (
+            <section className="bring-section">
+              <p className="eyebrow"><span />{d.bringEyebrow}</p>
+              <h2>{d.bringTitle}</h2>
+              <p className="bring-intro">{d.bringIntro}</p>
+              <div className="bring-grid">
+                {texts(tour.whatToBring).length > 0 ? <div><h3>{d.bringPersonalTitle}</h3><ul>{texts(tour.whatToBring).map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
+                {texts(tour.bikeGear).length > 0 ? <div><h3>{d.bringGearTitle}</h3><ul>{texts(tour.bikeGear).map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
+              </div>
+            </section>
           ) : null}
           <nav className="policy-links" aria-label={d.policyLabel}>
             <span>{d.policyLabel}</span>

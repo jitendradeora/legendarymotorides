@@ -5,9 +5,10 @@ import { useSearchParams } from "next/navigation"
 import { Icon } from "../icons"
 import { SENDING_LABEL, track } from "../lib/analytics"
 import FormSuccess from "./FormSuccess"
+import { whatsappLink, type WhatsappSettings } from "../lib/whatsapp"
 import type { SiteSettings } from "../lib/types"
 
-export default function JoinTourForm({ form }: { form: SiteSettings["joinForm"] }) {
+export default function JoinTourForm({ form, whatsapp }: { form: SiteSettings["joinForm"]; whatsapp?: WhatsappSettings | null }) {
   const params = useSearchParams()
   const tour = params.get("tour") ?? ""
   const dates = params.get("dates") ?? ""
@@ -34,6 +35,15 @@ export default function JoinTourForm({ form }: { form: SiteSettings["joinForm"] 
     }
   }
 
+  /** Opens WhatsApp with whatever tour and dates are in the form right now. */
+  function openWhatsapp(event: React.MouseEvent<HTMLButtonElement>) {
+    if (!whatsapp) return
+    const data = new FormData(event.currentTarget.form ?? undefined)
+    const info = { form_name: "join_tour", tour: String(data.get("tour") ?? ""), departure: String(data.get("dates") ?? "") }
+    track("whatsapp_click", info)
+    window.open(whatsappLink(whatsapp, info.tour, info.departure), "_blank", "noopener")
+  }
+
   const note = status === "error" ? form.errorMessage : form.note
   if (status === "sent") return <FormSuccess message={form.successMessage} />
 
@@ -53,6 +63,7 @@ export default function JoinTourForm({ form }: { form: SiteSettings["joinForm"] 
       </div>
       <label>{form.messageLabel}<textarea name="message" rows={4} /></label>
       <button className="button button-primary form-submit" type="submit" disabled={status === "sending"}>{status === "sending" ? SENDING_LABEL : <>{form.submitLabel} <Icon name="arrow" /></>}</button>
+      {whatsapp ? <button className="button form-whatsapp" type="button" onClick={openWhatsapp}>{whatsapp.label}</button> : null}
       <p className="form-note" role="status">{note}</p>
     </form>
   )
