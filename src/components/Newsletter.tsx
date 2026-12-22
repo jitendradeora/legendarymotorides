@@ -42,16 +42,23 @@ export default function Newsletter({ content }: { content: SiteSettings["newslet
           <h2 id="newsletter-title">{content.title}</h2>
           <p className="newsletter-copy">{content.copy}</p>
         </div>
-        <form className="newsletter-form" onSubmit={submit}>
-          <div className="newsletter-row">
-            <label>
-              {content.emailLabel}
-              <input required type="email" name="email" autoComplete="email" placeholder={content.placeholder} />
-            </label>
-            <button className="button button-primary" disabled={status === "sending"} type="submit">{status === "sending" ? SENDING_LABEL : <>{content.buttonLabel} <Icon name="arrow" /></>}</button>
+        {status === "sent" ? (
+          <div className="newsletter-thanks" role="status" aria-live="polite">
+            <p className="newsletter-thanks-title">Thank you for subscribing!</p>
+            <p className="newsletter-thanks-copy">{content.successMessage || "You are on the list. Watch your inbox for ride news, new tours and offers."}</p>
           </div>
-          <p className={`form-note ${status === "sent" ? "form-note-success" : ""}`} role="status">{message || content.defaultNote}</p>
-        </form>
+        ) : (
+          <form className="newsletter-form" onSubmit={submit}>
+            <div className="newsletter-row">
+              <label>
+                {content.emailLabel}
+                <input required type="email" name="email" autoComplete="email" placeholder={content.placeholder} />
+              </label>
+              <button className="button button-primary" disabled={status === "sending"} type="submit">{status === "sending" ? SENDING_LABEL : <>{content.buttonLabel} <Icon name="arrow" /></>}</button>
+            </div>
+            <p className={`form-note ${status === "error" ? "form-note-error" : ""}`} role="status">{message || content.defaultNote}</p>
+          </form>
+        )}
       </div>
     </section>
   )

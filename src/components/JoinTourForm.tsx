@@ -13,6 +13,7 @@ export default function JoinTourForm({ form, whatsapp }: { form: SiteSettings["j
   const tour = params.get("tour") ?? ""
   const dates = params.get("dates") ?? ""
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
+  const [errorMessage, setErrorMessage] = useState("")
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -31,6 +32,8 @@ export default function JoinTourForm({ form, whatsapp }: { form: SiteSettings["j
       track("form_success", info)
     } else {
       setStatus("error")
+      const result = await response?.json().catch(() => null) as { message?: string } | null
+      setErrorMessage(result?.message || form.errorMessage)
       track("form_error", info)
     }
   }
@@ -44,7 +47,7 @@ export default function JoinTourForm({ form, whatsapp }: { form: SiteSettings["j
     window.open(whatsappLink(whatsapp, info.tour, info.departure), "_blank", "noopener")
   }
 
-  const note = status === "error" ? form.errorMessage : form.note
+  const note = status === "error" ? errorMessage || form.errorMessage : form.note
   if (status === "sent") return <FormSuccess message={form.successMessage} />
 
   return (

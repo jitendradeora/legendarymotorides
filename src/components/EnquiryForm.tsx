@@ -11,6 +11,7 @@ type Props = { form: SiteSettings["enquiryForm"]; destinations: string[]; compac
 
 export default function EnquiryForm({ form, destinations, compact = false }: Props) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
+  const [errorMessage, setErrorMessage] = useState("")
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -31,6 +32,8 @@ export default function EnquiryForm({ form, destinations, compact = false }: Pro
       element.reset()
     } else {
       setStatus("error")
+      const result = await response?.json().catch(() => null) as { message?: string } | null
+      setErrorMessage(result?.message || form.errorMessage)
       track("form_error", info)
     }
   }
@@ -38,7 +41,7 @@ export default function EnquiryForm({ form, destinations, compact = false }: Pro
   // Destinations that have a page, then the extra states added in WordPress Site Settings.
   const options = [...destinations, ...texts(form.extraDestinations)].filter((name, i, all) => all.findIndex((n) => n.toLowerCase() === name.toLowerCase()) === i)
 
-  const note = status === "error" ? form.errorMessage : form.note
+  const note = status === "error" ? errorMessage || form.errorMessage : form.note
 
   if (status === "sent") return <FormSuccess message={form.successMessage} />
 

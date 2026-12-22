@@ -14,7 +14,12 @@ export async function POST(request: NextRequest) {
   }
 
   const fields = Object.fromEntries(FIELDS.map((key) => [key, String(body?.[key] ?? "").trim()]))
-  const settings = await getSettings()
-  const result = await submitContactForm(settings.forms.enquiryFormId, fields)
-  return NextResponse.json({ ok: result.ok, message: result.message }, { status: result.ok ? 200 : 502 })
+  try {
+    const settings = await getSettings()
+    const result = await submitContactForm(settings.forms?.enquiryFormId, fields)
+    return NextResponse.json({ ok: result.ok, message: result.message }, { status: result.ok ? 200 : 502 })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unable to submit the enquiry."
+    return NextResponse.json({ ok: false, message }, { status: 502 })
+  }
 }

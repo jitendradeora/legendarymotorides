@@ -53,7 +53,7 @@ export async function gql<T>(query: string, variables?: Record<string, unknown>)
 }
 
 /** Post an enquiry to a Contact Form 7 form through its REST endpoint. */
-export async function submitContactForm(formId: string, fields: Record<string, string>) {
+export async function submitContactForm(formId: string | undefined, fields: Record<string, string>) {
   const root = wordpressUrl()
   if (!root || !formId) return { ok: false as const, message: "The form is not configured yet." }
   const body = new FormData()
@@ -61,9 +61,10 @@ export async function submitContactForm(formId: string, fields: Record<string, s
   for (const [key, value] of Object.entries(fields)) body.append(key, value)
   try {
     const response = await fetch(`${root}/wp-json/contact-form-7/v1/contact-forms/${formId}/feedback`, { method: "POST", body })
-    const result = (await response.json()) as { status?: string; message?: string }
-    return { ok: result.status === "mail_sent", message: result.message ?? "" }
-  } catch {
-    return { ok: false as const, message: "" }
+    const result = (await response.json().catch(() => null)) as { status?: string; message?: string } | null
+    const message = result?.message || `Form service returned HTTP ${response.status}.`
+    return { ok: response.ok && result?.status === "mail_sent", message }
+  } catch (error) {
+    return { ok: false as const, message: error instanceof Error ? error.message : "Unable to reach the form service." }
   }
 }
