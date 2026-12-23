@@ -33,7 +33,12 @@ export default async function HomePage() {
   return (
     <Shell variant="home">
       <section className="hero" aria-labelledby="hero-title">
-        {hero.image ? <img className="hero-image" src={src(hero.image)} alt={alt(hero.image)} fetchPriority="high" /> : null}
+        {hero.image ? (
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/images/lmr-mobile-hero.webp" type="image/webp" />
+            <img className="hero-image" src={src(hero.image)} alt={alt(hero.image)} fetchPriority="high" />
+          </picture>
+        ) : null}
         <div className="hero-overlay" />
         <div className="hero-content container">
           <Eyebrow light>{hero.eyebrow}</Eyebrow>
