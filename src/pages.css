@@ -190,6 +190,13 @@
 .itinerary-list small { color: var(--color-accent); font-size: .62rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .itinerary-list h3 { font-size: clamp(1.35rem, 2vw, 1.75rem); margin: .55rem 0 .8rem; }
 .itinerary-list p { color: #5b5c56; font-size: .9rem; line-height: 1.7; margin: 0; }
+.itinerary-text { color: #5b5c56; font-size: .9rem; line-height: 1.7; overflow-wrap: anywhere; }
+.itinerary-text p { margin: 0 0 .85rem; }
+.itinerary-text > :last-child { margin-bottom: 0; }
+.itinerary-text strong, .itinerary-text b { color: #1d1d1b; font-weight: 700; }
+.itinerary-text ul, .itinerary-text ol { margin: 0 0 .85rem; padding-left: 1.3rem; }
+.itinerary-text li { margin: 0 0 .3rem; }
+.itinerary-text a { color: var(--color-accent); text-decoration: underline; }
 .tour-map-section { align-items: center; background: var(--color-background-dark); color: var(--color-white); display: grid; gap: clamp(3rem, 8vw, 8rem); grid-template-columns: .8fr 1.2fr; margin-top: clamp(5rem, 10vw, 9rem); padding: clamp(2rem, 6vw, 5rem); }
 .tour-map-section h2 { font-size: clamp(2.2rem, 4vw, 3.8rem); }
 .tour-map-section > div:first-child > p:last-child { color: #c2c1ba; }
