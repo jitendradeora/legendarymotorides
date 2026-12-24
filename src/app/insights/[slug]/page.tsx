@@ -3,7 +3,7 @@ import Shell from "@/components/Shell"
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/sections"
 import { getAllSlugs, getInsight, getInsightDates, getInsightsPage, getSettings } from "@/lib/api"
 import { getArticleSchema, getBreadcrumbSchema } from "@/lib/schema"
-import { buildMetadata } from "@/lib/seo"
+import { buildMetadata, seoKeywords } from "@/lib/seo"
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -21,7 +21,7 @@ export default async function Page({ params }: Params) {
   const [article, page, settings, dates] = await Promise.all([getInsight(slug), getInsightsPage(), getSettings(), getInsightDates(slug)])
   return (
     <Shell>
-      <JsonLd data={getArticleSchema({ title: article.title, description: article.description, image: article.image, path: `/insights/${article.slug}`, ...dates })} />
+      <JsonLd data={getArticleSchema({ title: article.title, description: article.description, image: article.image, path: `/insights/${article.slug}`, keywords: seoKeywords(article.seo), ...dates })} />
       <JsonLd data={{ "@context": "https://schema.org", ...getBreadcrumbSchema([{ name: settings.labels.home, path: "/" }, { name: page.breadcrumbLabel, path: "/insights" }, { name: article.title, path: `/insights/${article.slug}` }]) }} />
       <PageHero
         hero={{ eyebrow: page.detail.heroEyebrow, title: "", description: article.description, image: article.image }}

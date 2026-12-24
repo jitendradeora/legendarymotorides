@@ -5,7 +5,7 @@ import { Icon, RouteMap } from "@/icons"
 import { getAllSlugs, getDestinationsPage, getSettings, getTour, getTourCalendarPage, getTours, getToursPage } from "@/lib/api"
 import { alt, fill, pad, plainText, richText, src, texts } from "@/lib/format"
 import { getBreadcrumbSchema, getTourSchema } from "@/lib/schema"
-import { buildMetadata } from "@/lib/seo"
+import { buildMetadata, seoKeywords } from "@/lib/seo"
 import { SmartLink } from "@/components/SmartLink"
 
 type Params = { params: Promise<{ slug: string }> }
@@ -36,7 +36,7 @@ export default async function Page({ params }: Params) {
 
   return (
     <Shell>
-      <JsonLd data={getTourSchema({ name: tour.title, description: tour.description, image: tour.image, path, areaServed: areaName, price: tour.price, itinerary: tour.itinerary.map((stage) => ({ title: stage.title, description: plainText(stage.description) })) })} />
+      <JsonLd data={getTourSchema({ name: tour.title, description: tour.description, image: tour.image, path, areaServed: areaName, price: tour.price, keywords: seoKeywords(tour.seo), itinerary: tour.itinerary.map((stage) => ({ title: stage.title, description: plainText(stage.description) })) })} />
       <JsonLd data={{ "@context": "https://schema.org", ...getBreadcrumbSchema([{ name: settings.labels.home, path: "/" }, { name: d.breadcrumbLabel, path: "/motorcycle-tours" }, { name: tour.title, path }]) }} />
       <PageHero
         hero={{ eyebrow: "", title: "", description: tour.description, image: tour.image }}

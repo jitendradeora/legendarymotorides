@@ -62,7 +62,7 @@ export function parsePrice(text: string | null | undefined) {
   return amount ? { price: amount, currency: "USD" } : null
 }
 
-export function getTourSchema(tour: { name: string; description: string; image: Img; path: string; areaServed: string; price?: string; itinerary?: { title: string; description?: string }[] }) {
+export function getTourSchema(tour: { name: string; description: string; image: Img; path: string; areaServed: string; price?: string; keywords?: string[]; itinerary?: { title: string; description?: string }[] }) {
   const offer = parsePrice(tour.price)
   return {
     "@context": "https://schema.org",
@@ -70,6 +70,7 @@ export function getTourSchema(tour: { name: string; description: string; image: 
     name: tour.name,
     description: tour.description,
     url: `${siteUrl()}${tour.path}`,
+    ...(tour.keywords?.length ? { keywords: tour.keywords.join(", ") } : {}),
     ...(tour.image ? { image: tour.image.sourceUrl } : {}),
     provider: { "@id": organizationId() },
     itinerary: tour.itinerary?.length
@@ -89,12 +90,13 @@ export function getTourSchema(tour: { name: string; description: string; image: 
   }
 }
 
-export function getArticleSchema(article: { title: string; description: string; image: Img; path: string; datePublished?: string; dateModified?: string }) {
+export function getArticleSchema(article: { title: string; description: string; image: Img; path: string; keywords?: string[]; datePublished?: string; dateModified?: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: article.title,
     description: article.description,
+    ...(article.keywords?.length ? { keywords: article.keywords.join(", ") } : {}),
     ...(article.image ? { image: article.image.sourceUrl } : {}),
     ...(article.datePublished ? { datePublished: article.datePublished } : {}),
     ...(article.dateModified ? { dateModified: article.dateModified } : {}),

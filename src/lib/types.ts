@@ -3,7 +3,7 @@
 export type Img = { sourceUrl: string; altText?: string | null } | null
 export type Link = { label: string; url: string }
 export type Text = { text: string }
-export type Seo = { title?: string | null; description?: string | null; image?: Img } | null
+export type Seo = { title?: string | null; description?: string | null; keyword?: string[] | null; image?: Img } | null
 
 export type IconKey = "tripadvisor" | "facebook" | "instagram" | "youtube" | "x" | "google" | "mail" | "phone"
 export type SocialLink = { name: string; icon: IconKey; url: string }

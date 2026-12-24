@@ -23,6 +23,12 @@ export function trimDescription(text: string | null | undefined, max = 160) {
   return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.\-–—]+$/, "")}…`
 }
 
+/** Clean keyword list from the WordPress SEO group (trimmed, no blanks, no repeats). */
+export function seoKeywords(seo: Seo): string[] {
+  const list = (seo?.keyword ?? []).map((word) => word.trim()).filter(Boolean)
+  return list.filter((word, index) => list.findIndex((other) => other.toLowerCase() === word.toLowerCase()) === index)
+}
+
 /**
  * Page metadata from a WordPress SEO group, falling back to the defaults in Site Settings.
  * Pass the page path (for example "/about") to add a self-referencing canonical and og:url.
@@ -32,9 +38,11 @@ export async function buildMetadata(seo: Seo, fallback?: { title?: string; descr
   const title = plain(seo?.title) || fallback?.title || settings.seoDefaults.title
   const description = seo?.description || trimDescription(fallback?.description) || settings.seoDefaults.description
   const image = seo?.image ?? fallback?.image ?? settings.seoDefaults.shareImage
+  const keywords = seoKeywords(seo)
   return {
     title,
     description,
+    ...(keywords.length ? { keywords } : {}),
     ...(path ? { alternates: { canonical: path } } : {}),
     openGraph: {
       type: "website",

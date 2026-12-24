@@ -1,7 +1,7 @@
 /** GraphQL field selections. Shared section selections are defined once and reused by every page query. */
 
 export const IMG = "node { sourceUrl altText }"
-export const SEO = `seo { title description image { ${IMG} } }`
+export const SEO = `seo { title description keyword image { ${IMG} } }`
 export const HERO = `hero { eyebrow title description image { ${IMG} } }`
 export const HERO_CTA = `hero { eyebrow title description image { ${IMG} } primaryLabel primaryUrl secondaryLabel secondaryUrl }`
 export const INTRO = "intro { eyebrow title description }"

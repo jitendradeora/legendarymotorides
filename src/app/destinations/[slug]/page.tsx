@@ -4,7 +4,7 @@ import { Breadcrumbs, Conversion, JsonLd, PageHero, TourRow } from "@/components
 import { getAllSlugs, getDestination, getDestinationsPage, getSettings, getTours } from "@/lib/api"
 import { fill } from "@/lib/format"
 import { getBreadcrumbSchema } from "@/lib/schema"
-import { buildMetadata, siteUrl } from "@/lib/seo"
+import { buildMetadata, seoKeywords, siteUrl } from "@/lib/seo"
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -29,7 +29,7 @@ export default async function Page({ params }: Params) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "WebPage", name: destination.title, description: destination.description, url: `${siteUrl()}${path}`, about: { "@id": `${siteUrl()}/#organization` },
-        mainEntity: { "@type": "TouristDestination", name: destination.title, description: destination.description, ...(destination.image ? { image: destination.image.sourceUrl } : {}) } },
+        mainEntity: { "@type": "TouristDestination", name: destination.title, description: destination.description, ...(seoKeywords(destination.seo).length ? { keywords: seoKeywords(destination.seo).join(", ") } : {}), ...(destination.image ? { image: destination.image.sourceUrl } : {}) } },
       getBreadcrumbSchema([{ name: settings.labels.home, path: "/" }, { name: page.breadcrumbLabel, path: "/destinations" }, { name: destination.title, path }]),
     ],
   }
